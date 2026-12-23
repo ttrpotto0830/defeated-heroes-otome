@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>敗戦国の英雄たちをどうしますか？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Shippori+Mincho+B1:wght@600;800&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --royal:#001a9e; --deep:#00063d; --navy:#000b4d; --gold:#ffd23f; --gold2:#b8860b;
+  --crimson:#e6003c; --cyan:#00e5ff; --magenta:#ff2ea6; --paper:#fff6d8;
+  --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+html,body{margin:0;height:100%}
+body{
+  background:#000218 radial-gradient(120% 90% at 50% 0%,#0026c8 0%,#000b4d 45%,#000218 100%);
+  color:var(--paper); font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;min-height:36px}
+#frame{
+  position:relative; max-width:1120px; height:100dvh; margin:0 auto;
+  display:flex; flex-direction:column;
+  border-left:3px double var(--gold2); border-right:3px double var(--gold2);
+  box-shadow:0 0 60px rgba(0,60,255,.55), inset 0 0 120px rgba(0,0,40,.8);
+  background:var(--navy);
+}
+/* ---------- top status bar ---------- */
+#statusbar{
+  flex:0 0 auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:7px 12px; z-index:30;
+  background:linear-gradient(180deg,#001a7a,#00063d);
+  border-bottom:3px double var(--gold);
+  font-family:"DotGothic16",monospace;
+}
+#chapter{color:var(--gold);font-size:15px;letter-spacing:.12em;white-space:nowrap;text-shadow:2px 2px 0 #7a0030}
+.axis{display:flex;align-items:center;gap:5px;font-size:13px}
+.axis .lab{padding:1px 6px;border:1px solid var(--gold);color:#00063d;font-weight:bold}
+.axis.mercy .lab{background:#7dffcb}.axis.dignity .lab{background:var(--gold)}.axis.trust .lab{background:var(--cyan)}
+.axis .bar{width:64px;height:10px;border:1px solid var(--gold);background:#000218;position:relative;overflow:hidden}
+.axis .fill{position:absolute;inset:0;width:0%;transition:width .6s steps(8)}
+.axis.mercy .fill{background:repeating-linear-gradient(90deg,#00d97a 0 6px,#7dffcb 6px 12px)}
+.axis.dignity .fill{background:repeating-linear-gradient(90deg,#ff9d00 0 6px,var(--gold) 6px 12px)}
+.axis.trust .fill{background:repeating-linear-gradient(90deg,#0077ff 0 6px,var(--cyan) 6px 12px)}
+.axis .num{color:#fff;min-width:16px}
+#statusbar .spacer{flex:1}
+.sysbtn{
+  background:linear-gradient(180deg,#0033cc,#000b4d);color:var(--paper);
+  border:2px ridge var(--gold);padding:3px 12px;font-size:13px;letter-spacing:.1em;
+}
+.sysbtn:hover,.sysbtn:focus-visible{background:linear-gradient(180deg,var(--crimson),#7a0030);color:#fff;outline:none}
+/* ---------- stage ---------- */
+#stage{position:relative;flex:1 1 auto;overflow:hidden;min-height:0}
+#bg{position:absolute;inset:0;transition:opacity .5s}
+#bg::before{ /* columns */
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 90px,rgba(0,0,20,.45) 90px 118px,rgba(255,210,63,.14) 118px 124px,transparent 124px 210px);
+}
+#bg::after{ /* floor / carpet */
+  content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:linear-gradient(180deg,transparent,rgba(122,0,48,.55) 55%,rgba(60,0,24,.9)),
+             repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,210,63,.18) 46px 48px);
+  clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);
+}
+#bg.throne{background:radial-gradient(70% 55% at 50% 18%,#3d7bff 0%,#001a9e 45%,#00063d 100%)}
+#bg.council{background:radial-gradient(70% 55% at 50% 15%,#7a2ea6 0%,#2a0a6e 50%,#0a0230 100%)}
+#bg.night{background:radial-gradient(60% 50% at 78% 14%,#cfe8ff 0%,#2745c8 22%,#000b4d 60%,#000218 100%)}
+#bg.library{background:radial-gradient(70% 55% at 50% 15%,#0e7a6e 0%,#063a5e 50%,#00063d 100%)}
+#bg.garden{background:radial-gradient(70% 55% at 50% 12%,#ff8ac2 0%,#7a1e8e 42%,#160a5e 78%,#00063d 100%)}
+#bg.dusk{background:radial-gradient(70% 55% at 50% 15%,#ff9d00 0%,#c81e5e 45%,#2a0a6e 80%,#00063d 100%)}
+#bg.fire{background:radial-gradient(75% 60% at 50% 90%,#ff5e00 0%,#c8002e 38%,#3d005e 72%,#000218 100%)}
+#bg.dawn{background:radial-gradient(75% 60% at 50% 8%,#fff3b0 0%,#ff8ac2 30%,#3d7bff 65%,#000b4d 100%)}
+#moon{position:absolute;top:6%;right:9%;width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#fff,#ffe9a8 55%,#e8c96a);
+  box-shadow:0 0 44px 14px rgba(255,240,180,.55);display:none}
+#stage.night #moon,#stage.library #moon{display:block}
+/* event CG */
+#eventcg{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .9s ease;background:#000218}
+#eventcg.show{opacity:1}
+#eventcg img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block;filter:saturate(1.15)}
+#stage.cg-on #chars{opacity:0}
+#chars{transition:opacity .6s}
+#dither{position:absolute;inset:0;pointer-events:none;z-index:6;mix-blend-mode:overlay;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.4px);background-size:4px 4px}
+#scan{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:.16;
+  background:repeating-linear-gradient(180deg,transparent 0 2px,#000 2px 3px)}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:5;
+  box-shadow:inset 0 0 110px 30px rgba(0,0,24,.85)}
+/* characters */
+#chars{position:absolute;left:0;right:0;bottom:0;top:0;z-index:4;
+  display:flex;align-items:flex-end;justify-content:center;gap:1.2%;padding:10px 2% 0}
+.portrait{
+  position:relative;height:96%;flex:0 1 auto;transition:filter .45s,transform .45s,opacity .45s;
+  filter:brightness(.55) saturate(.65);transform:translateY(10px) scale(.985);
+}
+.portrait.speaking{filter:brightness(1.06) saturate(1.18);transform:translateY(0) scale(1.015);z-index:3}
+.portrait img{
+  height:100%;width:auto;max-width:100%;object-fit:cover;object-position:top center;display:block;
+  border:3px solid var(--gold);border-bottom:none;
+  border-radius:46% 46% 0 0/16% 16% 0 0;
+  box-shadow:0 0 0 2px #7a5a00,0 0 34px rgba(0,120,255,.75);
+  image-rendering:auto;
+}
+#chars.count-1 .portrait{height:100%}
+#chars.count-2 .portrait{height:97%}
+#chars.count-4 .portrait{height:92%}
+.portrait .ptag{
+  position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;
+  font-family:"DotGothic16",monospace;font-size:12px;letter-spacing:.15em;color:#00063d;
+  background:linear-gradient(180deg,#ffe98a,var(--gold));border:1px solid #7a5a00;padding:1px 9px;
+  opacity:0;transition:opacity .3s;
+}
+.portrait.speaking .ptag{opacity:1}
+/* ---------- message window ---------- */
+#msgwrap{flex:0 0 auto;position:relative;z-index:20;padding:0 10px calc(10px + var(--bottom-pad))}
+#msgbox{
+  position:relative;cursor:pointer;user-select:none;
+  background:linear-gradient(180deg,rgba(0,26,122,.94),rgba(0,6,61,.97));
+  border:3px double var(--gold);
+  outline:1px solid rgba(0,229,255,.6);outline-offset:-7px;
+  box-shadow:0 0 0 2px #000218,0 6px 24px rgba(0,0,0,.7),inset 0 0 46px rgba(0,60,255,.35);
+  padding:26px 26px 16px;min-height:138px;
+}
+#msgbox::before,#msgbox::after{content:"◆";position:absolute;color:var(--gold);font-size:13px;text-shadow:0 0 8px var(--gold)}
+#msgbox::before{top:3px;left:8px}#msgbox::after{bottom:3px;right:8px}
+#nameplate{
+  position:absolute;top:-17px;left:22px;z-index:2;
+  font-family:"Zen Old Mincho",serif;font-weight:900;font-size:19px;letter-spacing:.28em;
+  color:#2a1400;padding:4px 26px 5px 30px;
+  background:linear-gradient(180deg,#fff3b0,var(--gold) 55%,#c89100);
+  border:2px ridge #fff3b0;box-shadow:3px 3px 0 rgba(0,0,24,.65);
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+#nameplate.narr{background:linear-gradient(180deg,#bfe9ff,var(--cyan) 60%,#0077c8);color:#001a3d}
+#msgtext{font-size:18.5px;line-height:1.95;letter-spacing:.04em;min-height:72px;text-shadow:1px 1px 0 #000}
+#msgtext .inner{color:#ffd9ec}
+#nextmark{position:absolute;right:20px;bottom:8px;color:var(--gold);font-size:16px;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#fxchips{position:absolute;right:14px;top:-30px;display:flex;gap:6px;z-index:3;pointer-events:none}
+.chip{font-family:"DotGothic16",monospace;font-size:13px;padding:2px 10px;border:2px ridge #fff;
+  color:#00063d;animation:chipup 2.2s ease forwards;box-shadow:2px 2px 0 rgba(0,0,0,.6)}
+.chip.up{background:#7dffcb}.chip.down{background:#ff8ab0}.chip.heart{background:#ffb3d9}
+@keyframes chipup{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+/* ---------- choices ---------- */
+#choices{position:absolute;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:20px;background:radial-gradient(80% 70% at 50% 45%,rgba(0,6,61,.25),rgba(0,2,24,.72))}
+#choices.show{display:flex}
+#choiceprompt{font-family:"Zen Old Mincho",serif;font-weight:900;font-size:clamp(19px,4.4vw,27px);
+  letter-spacing:.14em;color:#fff;text-align:center;text-shadow:2px 2px 0 var(--crimson),0 0 22px rgba(0,120,255,.9);margin-bottom:4px}
+.choicebtn{
+  width:min(640px,94%);text-align:left;position:relative;
+  background:linear-gradient(180deg,rgba(0,40,180,.95),rgba(0,11,77,.97));
+  color:var(--paper);border:3px double var(--gold);padding:13px 20px 13px 44px;
+  font-size:clamp(16px,3.8vw,19px);letter-spacing:.05em;line-height:1.55;
+  box-shadow:0 5px 0 rgba(0,0,24,.8),inset 0 0 26px rgba(0,120,255,.35);
+  transition:transform .12s,background .12s;
+}
+.choicebtn::before{content:"◆";position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--cyan)}
+.choicebtn small{display:block;font-size:13px;color:#ffd9ec;letter-spacing:.08em;margin-top:2px}
+.choicebtn:hover,.choicebtn:focus-visible{background:linear-gradient(180deg,#c8004d,#6e0030);transform:translateX(6px);outline:none}
+.choicebtn:hover::before{color:var(--gold)}
+/* ---------- title : 退廃的キラキラ乙女ゲーム表紙（青基調） ---------- */
+#title{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;overflow:hidden;
+  padding:26px 32px calc(22px + var(--bottom-pad));
+  background:
+    radial-gradient(52% 36% at 10% 0%,rgba(0,80,230,.55),transparent 70%),
+    radial-gradient(52% 36% at 90% 0%,rgba(0,170,255,.38),transparent 70%),
+    radial-gradient(72% 46% at 50% 110%,rgba(0,35,170,.72),transparent 72%),
+    repeating-linear-gradient(45deg,rgba(255,210,63,.045) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(-45deg,rgba(255,210,63,.045) 0 1px,transparent 1px 26px),
+    linear-gradient(180deg,#00124d 0%,#000b4d 46%,#00063d 100%)}
+#title.hide{display:none}
+/* 金の二重額縁 */
+#title::before{content:"";position:absolute;inset:12px;z-index:6;pointer-events:none;
+  border:1px solid rgba(255,210,63,.75);outline:3px double rgba(255,210,63,.55);outline-offset:-9px;
+  box-shadow:inset 0 0 90px rgba(0,25,110,.6)}
+#title .corner{position:absolute;z-index:7;color:var(--gold);font-size:27px;line-height:1;pointer-events:none;
+  text-shadow:0 0 12px rgba(255,210,63,.9)}
+#title .corner.tl{top:15px;left:19px}
+#title .corner.tr{top:15px;right:19px;transform:scaleX(-1)}
+#title .corner.bl{bottom:15px;left:19px;transform:scaleY(-1)}
+#title .corner.br{bottom:15px;right:19px;transform:scale(-1,-1)}
+/* きらめき */
+#title .sparkles{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:
+    radial-gradient(circle,#fff 1.6px,transparent 2.6px) 8% 14%/100% 100% no-repeat,
+    radial-gradient(circle,#ffe9a8 1.3px,transparent 2.4px) 22% 6%/100% 100% no-repeat,
+    radial-gradient(circle,#a8d8ff 1.5px,transparent 2.6px) 38% 11%/100% 100% no-repeat,
+    radial-gradient(circle,#fff 1.2px,transparent 2.2px) 57% 5%/100% 100% no-repeat,
+    radial-gradient(circle,#ffe9a8 1.7px,transparent 2.8px) 71% 15%/100% 100% no-repeat,
+    radial-gradient(circle,#bfe9ff 1.3px,transparent 2.4px) 86% 8%/100% 100% no-repeat,
+    radial-gradient(circle,#a8d8ff 1.4px,transparent 2.5px) 94% 30%/100% 100% no-repeat,
+    radial-gradient(circle,#fff 1.2px,transparent 2.2px) 5% 42%/100% 100% no-repeat,
+    radial-gradient(circle,#ffe9a8 1.4px,transparent 2.5px) 15% 68%/100% 100% no-repeat,
+    radial-gradient(circle,#fff 1.6px,transparent 2.7px) 84% 62%/100% 100% no-repeat,
+    radial-gradient(circle,#a8d8ff 1.3px,transparent 2.4px) 68% 84%/100% 100% no-repeat,
+    radial-gradient(circle,#ffe9a8 1.2px,transparent 2.3px) 30% 90%/100% 100% no-repeat;
+  animation:twinkle 2.8s ease-in-out infinite alternate}
+#title .sparkles i{position:absolute;font-style:normal;color:#fff3b0;line-height:1;
+  text-shadow:0 0 10px var(--gold),0 0 22px rgba(70,160,255,.9);
+  animation:starflash 2.4s ease-in-out infinite}
+#title .sparkles i:nth-child(1){top:7%;left:16%;font-size:22px}
+#title .sparkles i:nth-child(2){top:16%;left:44%;font-size:15px;animation-delay:.7s;color:#a8d8ff}
+#title .sparkles i:nth-child(3){top:5%;left:63%;font-size:26px;animation-delay:1.2s}
+#title .sparkles i:nth-child(4){top:22%;left:88%;font-size:17px;animation-delay:.4s;color:#bfe9ff}
+#title .sparkles i:nth-child(5){top:34%;left:6%;font-size:14px;animation-delay:1.6s}
+#title .sparkles i:nth-child(6){top:52%;left:93%;font-size:21px;animation-delay:.9s;color:#a8d8ff}
+#title .sparkles i:nth-child(7){top:66%;left:10%;font-size:16px;animation-delay:1.4s}
+#title .sparkles i:nth-child(8){top:78%;left:82%;font-size:14px;animation-delay:.2s}
+#title .sparkles i:nth-child(9){top:88%;left:24%;font-size:18px;animation-delay:1.8s;color:#a8d8ff}
+#title .sparkles i:nth-child(10){top:44%;left:50%;font-size:12px;animation-delay:1s}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+@keyframes starflash{0%,100%{opacity:.25;transform:scale(.65) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(35deg)}}
+/* 舞い落ちる薔薇の花びら */
+#title .petals{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#title .petals i{position:absolute;top:-5%;width:17px;height:13px;opacity:.85;
+  border-radius:92% 5px 92% 5px;
+  background:radial-gradient(circle at 30% 30%,#d6eaff,#2e6bff 72%,#001a7a);
+  box-shadow:0 2px 8px rgba(0,0,0,.45);
+  animation:petalfall linear infinite}
+#title .petals i:nth-child(1){left:7%;animation-duration:11s;animation-delay:-3s}
+#title .petals i:nth-child(2){left:19%;width:12px;height:9px;animation-duration:14s;animation-delay:-9s;opacity:.65}
+#title .petals i:nth-child(3){left:33%;animation-duration:10s;animation-delay:-6s}
+#title .petals i:nth-child(4){left:47%;width:13px;height:10px;animation-duration:13s;animation-delay:-1s;opacity:.7}
+#title .petals i:nth-child(5){left:58%;animation-duration:11.5s;animation-delay:-8s}
+#title .petals i:nth-child(6){left:70%;width:11px;height:9px;animation-duration:15s;animation-delay:-4s;opacity:.6}
+#title .petals i:nth-child(7){left:81%;animation-duration:10.5s;animation-delay:-11s}
+#title .petals i:nth-child(8){left:91%;width:14px;height:11px;animation-duration:12.5s;animation-delay:-6.5s;opacity:.75}
+#title .petals i:nth-child(9){left:26%;width:10px;height:8px;animation-duration:16s;animation-delay:-13s;opacity:.55}
+@keyframes petalfall{
+  0%{transform:translate3d(0,-6vh,0) rotate(0deg)}
+  30%{transform:translate3d(3.2vw,30vh,0) rotate(160deg)}
+  60%{transform:translate3d(-2vw,62vh,0) rotate(310deg)}
+  100%{transform:translate3d(2.4vw,112vh,0) rotate(520deg)}}
+/* 四人のアーチ窓ポートレート */
+#title .strip{position:relative;z-index:2;flex:1 1 auto;min-height:168px;width:min(1020px,100%);
+  display:flex;gap:15px;margin-bottom:20px}
+#title .strip figure{flex:1;margin:0;overflow:hidden;position:relative;
+  border-radius:190px 190px 14px 14px;border:2px solid #e3b93e;
+  box-shadow:0 0 0 4px rgba(0,6,61,.92),0 0 0 5px rgba(255,210,63,.65),
+    0 18px 36px rgba(0,0,0,.68),0 0 30px rgba(0,110,255,.42)}
+#title .strip figure:nth-child(even){transform:translateY(20px)}
+#title .strip figure::before{content:"";position:absolute;inset:7px;z-index:2;pointer-events:none;
+  border:1px solid rgba(255,233,168,.7);border-radius:180px 180px 9px 9px}
+#title .strip img{width:100%;height:100%;object-fit:cover;object-position:top center;
+  filter:saturate(1.32) contrast(1.06) brightness(1.03)}
+#title .strip figure::after{content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(200,230,255,.15),transparent 30%,transparent 58%,rgba(0,10,70,.8) 96%)}
+#title .strip figure:nth-child(1)::after{background:linear-gradient(180deg,rgba(200,230,255,.15),transparent 30%,rgba(0,45,160,.3) 72%,rgba(0,10,70,.87) 97%)}
+#title .strip figure:nth-child(2)::after{background:linear-gradient(180deg,rgba(200,230,255,.14),transparent 30%,rgba(0,30,110,.3) 72%,rgba(0,8,60,.85) 97%)}
+#title .strip figure:nth-child(3)::after{background:linear-gradient(180deg,rgba(255,243,176,.16),transparent 30%,rgba(0,60,170,.26) 72%,rgba(0,16,80,.87) 97%)}
+#title .strip figure:nth-child(4)::after{background:linear-gradient(180deg,rgba(190,220,255,.16),transparent 30%,rgba(0,55,190,.3) 72%,rgba(0,8,64,.87) 97%)}
+#title .strip figcaption{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);z-index:3;white-space:nowrap;
+  font-family:"Zen Old Mincho",serif;font-weight:900;font-size:15.5px;letter-spacing:.32em;text-indent:.32em;
+  color:#ffe9a8;padding:4px 20px 5px;text-shadow:1px 1px 0 #000;
+  background:linear-gradient(90deg,#000b4d,#0050d8 50%,#000b4d);
+  border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);
+  clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+/* ロゴまわり */
+#title .inner{position:relative;z-index:5;text-align:center;width:min(880px,100%)}
+#title .orn{color:var(--gold);font-size:15px;letter-spacing:1.1em;text-indent:1.1em;margin-bottom:3px;
+  text-shadow:0 0 12px rgba(255,210,63,.95),0 0 26px rgba(0,160,255,.65)}
+#title .catch{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:16px;
+  font-family:"DotGothic16",monospace;color:#d6eaff;letter-spacing:.46em;text-indent:.46em;
+  font-size:clamp(12px,3vw,16px);text-shadow:0 0 12px rgba(80,180,255,.95),2px 2px 0 #00063d}
+#title .catch::before,#title .catch::after{content:"";flex:0 1 130px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold))}
+#title .catch::after{background:linear-gradient(90deg,var(--gold),transparent)}
+#title h1{white-space:nowrap;margin:5px 0 0;font-family:"Zen Old Mincho",serif;font-weight:900;line-height:1.24;
+  font-size:clamp(37px,7.4vw,65px);letter-spacing:.07em;padding-bottom:.06em;
+  background:linear-gradient(180deg,#ffffff 6%,#e3f2ff 30%,#8ec9ff 56%,#2e7bff 82%,#0033cc 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(2.5px 2.5px 0 rgba(0,11,77,.95)) drop-shadow(0 0 20px rgba(0,140,255,.6))}
+#title h1 .gold{background:linear-gradient(180deg,#fffbe0 4%,#ffd23f 42%,#ff9d00 72%,#b8860b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#title .sub{white-space:nowrap;display:inline-block;margin:13px 0 19px;padding:6px 36px 7px;
+  font-size:clamp(13px,3.4vw,17.5px);letter-spacing:.3em;text-indent:.3em;color:#eaf4ff;
+  text-shadow:1px 1px 0 #00063d;
+  background:linear-gradient(90deg,rgba(0,11,77,.25),#001a7a 18%,#0055dd 50%,#001a7a 82%,rgba(0,11,77,.25));
+  border-top:1px solid rgba(255,210,63,.85);border-bottom:1px solid rgba(255,210,63,.85);
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%)}
+/* 表紙メニュー */
+#title .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(660px,100%);margin:0 auto}
+#title .menubtn{white-space:nowrap;position:relative;overflow:hidden;width:auto;border-radius:999px;
+  outline:1px solid rgba(255,233,168,.75);outline-offset:-6px;
+  transition:transform .15s,filter .15s,box-shadow .15s}
+#title .menubtn::before{content:"◆";position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-size:11px;color:#0050d8;text-shadow:0 0 8px rgba(255,255,255,.8)}
+#title .menubtn::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);
+  transform:skewX(-22deg);animation:btnshine 3.8s ease-in-out infinite}
+@keyframes btnshine{0%,55%{left:-70%}85%,100%{left:130%}}
+#title #btn-start{grid-column:1/-1;padding:14px 10px;font-size:22px;letter-spacing:.42em;text-indent:.42em;
+  color:#000b4d;border:2px solid #ffe9a8;
+  background:linear-gradient(180deg,#fffbe0,#ffd23f 42%,#8ec9ff 76%,#2e7bff);
+  box-shadow:0 0 28px rgba(70,160,255,.65),0 6px 0 #000b4d,0 14px 26px rgba(0,0,0,.6)}
+#title .menubtn.sub2{padding:10px 6px;font-size:15.5px;letter-spacing:.2em;text-indent:.2em;color:#eaf4ff;
+  border:1px solid rgba(255,210,63,.9);
+  background:linear-gradient(180deg,rgba(0,45,150,.95),rgba(0,6,61,.97));
+  box-shadow:0 4px 0 rgba(0,4,40,.88),0 0 16px rgba(0,120,255,.45)}
+#title .menubtn.sub2::before{left:12px;font-size:9px;color:var(--gold)}
+#title .menubtn:hover,#title .menubtn:focus-visible{transform:translateY(-2px);filter:brightness(1.12) saturate(1.15);
+  color:#fff;background:linear-gradient(180deg,#d6eaff,#3d8bff 58%,#0033cc);
+  box-shadow:0 0 32px rgba(80,180,255,.9),0 7px 0 #00063d,0 16px 28px rgba(0,0,0,.6)}
+#title .menubtn:active{transform:translateY(1px)}
+#title .menubtn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.menu{display:flex;flex-direction:column;gap:11px;align-items:center}
+.menubtn{width:min(400px,88vw);padding:13px 10px;font-family:"Zen Old Mincho",serif;font-weight:900;
+  font-size:20px;letter-spacing:.34em;text-indent:.34em;color:#2a1400;
+  background:linear-gradient(180deg,#fff3b0,var(--gold) 55%,#c89100);
+  border:3px ridge #fff3b0;box-shadow:0 5px 0 #6e4d00,0 10px 22px rgba(0,0,0,.6)}
+.menubtn:hover,.menubtn:focus-visible{background:linear-gradient(180deg,#ffd9ec,#ff5e9e 60%,#c8004d);color:#fff;outline:none}
+.menubtn.sub2{background:linear-gradient(180deg,rgba(0,40,180,.92),rgba(0,11,77,.95));color:var(--paper);
+  border-color:var(--gold);font-size:16px;padding:9px 10px;box-shadow:0 4px 0 rgba(0,0,24,.8)}
+/* ---------- modals ---------- */
+.modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(0,2,24,.78)}
+.modal.show{display:flex}
+.panel{width:min(760px,100%);max-height:92%;overflow:auto;padding:24px 24px 20px;position:relative;
+  background:linear-gradient(180deg,#001a7a,#00063d);border:3px double var(--gold);
+  outline:1px solid rgba(0,229,255,.6);outline-offset:-7px;box-shadow:0 14px 44px rgba(0,0,0,.8)}
+.panel h2{margin:0 0 14px;font-family:"Zen Old Mincho",serif;font-weight:900;letter-spacing:.24em;
+  color:var(--gold);font-size:23px;text-align:center;text-shadow:2px 2px 0 var(--crimson)}
+.panel p{line-height:1.95;font-size:16px}
+.closebtn{display:block;margin:18px auto 0;padding:9px 42px;font-family:"Zen Old Mincho",serif;font-weight:900;
+  letter-spacing:.3em;text-indent:.3em;font-size:16px;color:#2a1400;
+  background:linear-gradient(180deg,#fff3b0,var(--gold) 60%,#c89100);border:3px ridge #fff3b0}
+.chargrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.charcard{border:2px ridge var(--gold);background:rgba(0,2,24,.55);overflow:hidden}
+.charcard img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center top;display:block;filter:saturate(1.2)}
+.charcard .cb{padding:10px 13px 13px}
+.charcard h3{margin:0;font-family:"Zen Old Mincho",serif;font-size:20px;letter-spacing:.18em;color:#fff}
+.charcard .ct{font-family:"DotGothic16",monospace;color:var(--cyan);font-size:13px;letter-spacing:.14em;margin:2px 0 7px}
+.charcard p{margin:0;font-size:14.5px;line-height:1.8}
+.charcard .quote{color:#ffd9ec;margin-top:7px}
+.charcard .cprof{font-family:"DotGothic16",monospace;color:#ffd9ec;font-size:13px;letter-spacing:.1em;margin:0 0 7px;line-height:1.7}
+.affrow .an small{display:block;font-family:"DotGothic16",monospace;font-weight:normal;font-size:11.5px;letter-spacing:.06em;color:#8ea6e8;margin-top:2px;line-height:1.5}
+.affrow{display:flex;align-items:center;gap:10px;margin:11px 0;font-size:16px}
+.affrow .an{width:148px;flex:0 0 auto;font-family:"Zen Old Mincho",serif;font-weight:900;letter-spacing:.14em}
+.affrow .bar{flex:1;height:14px;border:1px solid var(--gold);background:#000218;position:relative;overflow:hidden}
+.affrow .fill{position:absolute;inset:0;width:0;background:repeating-linear-gradient(90deg,#c8004d 0 7px,#ff5e9e 7px 14px);transition:width .5s steps(8)}
+.affrow .st{width:96px;flex:0 0 auto;text-align:right;color:#ffd9ec;font-size:14px}
+#backloglist{font-size:15.5px;line-height:1.9}
+#backloglist .bn{color:var(--gold);font-weight:bold;letter-spacing:.12em}
+#backloglist div{margin-bottom:10px;border-bottom:1px dotted rgba(255,210,63,.35);padding-bottom:8px}
+.endlist{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:15px;margin-top:8px}
+.endlist span{border:1px solid rgba(255,210,63,.5);padding:6px 10px;background:rgba(0,2,24,.5)}
+.endlist span.got{color:var(--gold);border-color:var(--gold)}
+.endlist span.locked{color:#8ea6e8}
+/* CG gallery */
+.cggrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cgcard{border:2px ridge var(--gold);background:rgba(0,2,24,.55);overflow:hidden;padding:0;text-align:left;color:var(--paper);width:100%}
+.cgcard img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center 38%;display:block;filter:saturate(1.15)}
+.cgcard .cb{padding:9px 12px 11px}
+.cgcard h3{margin:0;font-family:"Zen Old Mincho",serif;font-size:17px;letter-spacing:.1em;color:#fff}
+.cgcard .ct{font-family:"DotGothic16",monospace;color:var(--cyan);font-size:12.5px;letter-spacing:.1em;margin-top:3px}
+.cgcard.locked{cursor:default}
+.cgcard .lockph{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+  font-family:"Zen Old Mincho",serif;font-size:34px;letter-spacing:.3em;color:#3d55b8;
+  background:radial-gradient(80% 90% at 50% 20%,#001a7a,#000218)}
+.cgcard:not(.locked):hover,.cgcard:not(.locked):focus-visible{outline:2px solid var(--magenta);outline-offset:-2px}
+#modal-cgview .panel{width:min(980px,100%)}
+#cgview-img{width:100%;display:block;border:3px double var(--gold);filter:saturate(1.15)}
+#cgview-cap{text-align:center;margin:12px 0 0;font-family:"Zen Old Mincho",serif;letter-spacing:.16em;color:var(--gold);font-size:18px}
+#cgview-sub{text-align:center;margin:4px 0 0;font-family:"DotGothic16",monospace;color:var(--cyan);font-size:13px;letter-spacing:.12em}
+/* ---------- ending ---------- */
+#ending{position:absolute;inset:0;z-index:45;display:none;overflow:auto;
+  background:radial-gradient(90% 70% at 50% 0%,#2a0a6e 0%,#00063d 55%,#000218 100%)}
+#ending.show{display:block}
+#ending .ewrap{max-width:760px;margin:0 auto;padding:26px 18px calc(34px + var(--bottom-pad));text-align:center}
+#ending .eno{font-family:"DotGothic16",monospace;color:var(--cyan);letter-spacing:.5em;text-indent:.5em;font-size:15px}
+#ending h2{margin:8px 0 4px;font-family:"Zen Old Mincho",serif;font-weight:900;font-size:clamp(30px,7.4vw,48px);
+  letter-spacing:.1em;color:#fff;text-shadow:3px 3px 0 var(--crimson),0 0 30px rgba(0,160,255,.9)}
+#ending .esub{color:#ffd9ec;letter-spacing:.26em;margin-bottom:18px;font-size:15px}
+#ending .eimgs{display:flex;justify-content:center;gap:10px;margin-bottom:20px}
+#ending .eimgs img{height:min(320px,44vw);width:auto;max-width:23%;object-fit:cover;object-position:top center;
+  border:3px solid var(--gold);border-radius:46% 46% 6px 6px/16% 16% 6px 6px;box-shadow:0 0 26px rgba(0,120,255,.7);filter:saturate(1.2)}
+#ending .eimgs.single img{max-width:78%}
+#ending .eimgs img.ecg{height:auto;width:min(680px,100%);max-width:100%;aspect-ratio:16/9;object-position:center 38%;border-radius:6px}
+#ending .etext{text-align:left;font-size:17px;line-height:2.05;letter-spacing:.04em;
+  border:3px double var(--gold);background:rgba(0,11,77,.75);padding:20px 24px}
+#ending .estats{font-family:"DotGothic16",monospace;margin:16px 0 4px;color:var(--gold);letter-spacing:.14em;line-height:1.9;font-size:15px}
+.portrait.p-vald img{object-position:52% top}
+.portrait.p-glen img{object-position:64% top}
+.portrait.p-leon img{object-position:50% top}
+.portrait.p-kyle img{object-position:44% top}
+#title .strip figure:nth-child(1) img{object-position:52% top}
+#title .strip figure:nth-child(4) img{object-position:44% top}
+#fxchips{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+@media (max-width:640px){
+  .axis .bar{display:none}
+  #chapter{font-size:12.5px;letter-spacing:.04em}
+  #statusbar{gap:6px;padding:6px 8px;flex-wrap:nowrap}
+  .sysbtn{padding:3px 7px;font-size:12px}
+  #btn-restart{display:none}
+  .chip{font-size:11.5px;padding:1px 7px}
+  #title{padding:20px 18px calc(18px + var(--bottom-pad))}
+  #title::before{inset:7px;outline-offset:-7px}
+  #title .corner{font-size:20px}
+  #title .corner.tl{top:9px;left:11px}#title .corner.tr{top:9px;right:11px}
+  #title .corner.bl{bottom:9px;left:11px}#title .corner.br{bottom:9px;right:11px}
+  #title .strip{display:flex;gap:7px;margin-bottom:13px;min-height:230px}
+  #title .strip figure{border-radius:64px 64px 11px 11px}
+  #title .strip figure:nth-child(even){transform:translateY(12px)}
+  #title .strip figure::before{inset:4px;border-radius:60px 60px 8px 8px}
+  #title .strip figcaption{bottom:9px;font-size:10.5px;letter-spacing:.08em;text-indent:.08em;padding:3px 9px 4px}
+  #title .strip figure:nth-child(1) img{object-position:50% top}
+  #title .strip figure:nth-child(2) img{object-position:62% top}
+  #title .strip figure:nth-child(3) img{object-position:50% top}
+  #title .strip figure:nth-child(4) img{object-position:46% top}
+  #title .orn{font-size:12px;margin-bottom:1px}
+  #title .catch{gap:8px;font-size:11.5px;letter-spacing:.22em;text-indent:.22em}
+  #title h1{font-size:clamp(29px,8.6vw,36px);letter-spacing:.03em}
+  #title .sub{margin:10px 0 14px;padding:5px 22px 6px;font-size:13px;letter-spacing:.12em;text-indent:.12em}
+  #title .menu{gap:7px}
+  #title #btn-start{padding:12px 8px;font-size:19px}
+  #title .menubtn.sub2{padding:9px 2px;font-size:12px;letter-spacing:.03em;text-indent:.03em}
+  #title .menubtn::before{display:none}
+  #title .petals i{width:12px;height:9px}
+  #msgbox{padding:24px 16px 14px;min-height:132px}
+  #msgtext{font-size:17px;line-height:1.9;min-height:66px}
+  #nameplate{font-size:17px;left:14px}
+  .affrow .an{width:118px;font-size:15px}
+  .affrow .st{width:82px;font-size:12.5px}
+  .chargrid{grid-template-columns:1fr}
+  .cggrid{grid-template-columns:1fr}
+  #btn-cg{display:none}
+  .charcard img{height:auto;aspect-ratio:4/5;object-position:center top}
+  .endlist{grid-template-columns:1fr}
+  #chars{padding:6px 1% 0;gap:1%}
+  .portrait img{border-width:2px}
+}
+@media (max-height:640px){
+  #title{padding-top:18px}
+  #title .strip{min-height:118px;margin-bottom:10px}
+  #title .strip figure:nth-child(even){transform:translateY(10px)}
+  #title h1{font-size:clamp(30px,6vh,44px)}
+  #title .sub{margin:8px 0 12px}
+  #title #btn-start{padding:10px 8px;font-size:18px}
+  #title .menubtn.sub2{padding:7px 4px}
+}
+@media (prefers-reduced-motion:reduce){
+  #nextmark{animation:none}.chip{animation-duration:.01s}
+  .portrait,.axis .fill{transition:none}
+  #title .sparkles,#title .sparkles i,#title .menubtn::after{animation:none}
+  #title .petals{display:none}
+}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="statusbar" aria-label="パラメータ">
+    <span id="chapter">序章</span>
+    <span class="axis mercy"><span class="lab">慈悲</span><span class="bar"><span class="fill" id="fill-mercy"></span></span><span class="num" id="num-mercy">2</span></span>
+    <span class="axis dignity"><span class="lab">威厳</span><span class="bar"><span class="fill" id="fill-dignity"></span></span><span class="num" id="num-dignity">4</span></span>
+    <span class="axis trust"><span class="lab">信頼</span><span class="bar"><span class="fill" id="fill-trust"></span></span><span class="num" id="num-trust">1</span></span>
+    <span class="spacer"></span>
+    <button class="sysbtn" id="btn-params" type="button">人物</button>
+    <button class="sysbtn" id="btn-cg" type="button">CG</button>
+    <button class="sysbtn" id="btn-log" type="button">ログ</button>
+    <button class="sysbtn" id="btn-sound" type="button" aria-pressed="true">音 ON</button>
+    <button class="sysbtn" id="btn-restart" type="button">最初から</button>
+  </div>
+
+  <div id="stage" class="throne">
+    <div id="bg" class="throne"></div>
+    <div id="moon"></div>
+    <div id="chars" class="count-4"></div>
+    <div id="eventcg" aria-hidden="true"><img id="eventcg-img" src="data:," alt="ヴァルドが主人公の手の甲に口づけするイベントCG"></div>
+    <div id="vignette"></div>
+    <div id="dither"></div>
+    <div id="scan"></div>
+    <div id="choices" role="group" aria-label="選択肢">
+      <div id="choiceprompt"></div>
+      <div id="choicebtns" style="display:contents"></div>
+    </div>
+  </div>
+
+  <div id="msgwrap">
+    <div id="fxchips" aria-live="polite"></div>
+    <div id="msgbox" role="button" tabindex="0" aria-label="メッセージ送り">
+      <div id="nameplate">――</div>
+      <div id="msgtext"></div>
+      <div id="nextmark">▼</div>
+    </div>
+  </div>
+
+  <!-- title -->
+  <div id="title">
+    <span class="corner tl" aria-hidden="true">❦</span>
+    <span class="corner tr" aria-hidden="true">❦</span>
+    <span class="corner bl" aria-hidden="true">❦</span>
+    <span class="corner br" aria-hidden="true">❦</span>
+    <div class="sparkles" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></div>
+    <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="strip">
+      <figure><img src="data:," alt="ヴァルド・グランツ"><figcaption>ヴァルド</figcaption></figure>
+      <figure><img src="data:," alt="グレン・ベルク"><figcaption>グレン</figcaption></figure>
+      <figure><img src="data:," alt="レオン・ヴァイス"><figcaption>レオン</figcaption></figure>
+      <figure><img src="data:," alt="カイル・ロイド"><figcaption>カイル</figcaption></figure>
+    </div>
+    <div class="inner">
+      <div class="orn" aria-hidden="true">✦ ❦ ✦</div>
+      <div class="catch">命運を握るのは、あなた</div>
+      <h1>敗戦国の<span class="gold">英雄たち</span>を<br>どうしますか？</h1>
+      <div class="sub">恐怖と屈辱から始まる、玉座の恋</div>
+      <div class="menu">
+        <button class="menubtn" id="btn-start" type="button">はじめから</button>
+        <button class="menubtn sub2" id="btn-chars" type="button">登場人物</button>
+        <button class="menubtn sub2" id="btn-gallery" type="button">イベントCG</button>
+        <button class="menubtn sub2" id="btn-howto" type="button">あらすじ・遊び方</button>
+      </div>
+      <div style="margin-top:14px;font-size:12px;letter-spacing:.18em;color:rgba(230,238,255,.75)">© 2026 makki</div>
+    </div>
+  </div>
+
+  <!-- ending -->
+  <div id="ending"><div class="ewrap">
+    <div class="eno" id="eno">ENDING</div>
+    <h2 id="etitle"></h2>
+    <div class="esub" id="esub"></div>
+    <div class="eimgs" id="eimgs"></div>
+    <div class="etext" id="etext"></div>
+    <div class="estats" id="estats"></div>
+    <div class="menu" style="margin-top:18px">
+      <button class="menubtn" id="btn-again" type="button">もう一度、玉座へ</button>
+      <button class="menubtn sub2" id="btn-endlist" type="button">エンディング一覧</button>
+      <button class="menubtn sub2" id="btn-totitle" type="button">タイトルへ</button>
+    </div>
+  </div></div>
+
+  <!-- modals -->
+  <div class="modal" id="modal-chars"><div class="panel">
+    <h2>登場人物</h2>
+    <p>あなたは戦勝国の最高権力者。戦争に敗れ、捕虜となった四人の英雄の命運は、あなたの言葉ひとつで決まる。彼らに、あなたへの恋愛感情など最初はない。あるのは恐怖と警戒、そして屈辱だけだ。</p>
+    <div class="chargrid" id="chargrid"></div>
+    <button class="closebtn" data-close type="button">閉じる</button>
+  </div></div>
+
+  <div class="modal" id="modal-howto"><div class="panel">
+    <h2>あらすじ・遊び方</h2>
+    <p>長い戦争が終わった。敗戦国の英雄四人が、鎖に繋がれてあなたの玉座の前に引き出される。処刑か、解放か、登用か――。あなたの選択が、国と、彼らの心を変えていく。</p>
+    <p>◆ 画面下のメッセージウィンドウをタップ（またはスペースキー）でセリフ送り。<br>
+    ◆ 選択肢で <b style="color:#7dffcb">慈悲</b>・<b style="color:#ffd23f">威厳</b>・<b style="color:#00e5ff">信頼</b> の3軸と、四人それぞれの好感度が変化します。<br>
+    ◆ 誰か一人を優遇すれば、他の三人は警戒し、時に嫉妬します。<br>
+    ◆ 結末は全9種。個別恋愛エンド、慈悲深き統治者、冷酷な支配者、四人側近、反乱――あなたの統治の形が、そのまま結末になります。<br>
+    ◆ 四人それぞれの告白シーンではイベントCGが全画面で表示されます（全4枚）。解放したCGはタイトル画面の「イベントCG」からいつでも見返せます。</p>
+    <p>上部の「人物」で現在の好感度と心の状態を確認できます。プレイ時間はおよそ10分です。</p>
+    <button class="closebtn" data-close type="button">閉じる</button>
+  </div></div>
+
+  <div class="modal" id="modal-params"><div class="panel">
+    <h2>人物・好感度</h2>
+    <div id="afflist"></div>
+    <p style="font-size:14px;color:#ffd9ec">警戒 → 戸惑い → 信頼 → 恋心の芽生え → 恋心。心は、言葉と行いで少しずつほどけていく。</p>
+    <button class="closebtn" id="btn-restart2" type="button">最初からやり直す</button>
+    <button class="closebtn" data-close type="button">閉じる</button>
+  </div></div>
+
+  <div class="modal" id="modal-log"><div class="panel">
+    <h2>バックログ</h2>
+    <div id="backloglist"></div>
+    <button class="closebtn" data-close type="button">閉じる</button>
+  </div></div>
+
+  <div class="modal" id="modal-endlist"><div class="panel">
+    <h2>エンディング一覧</h2>
+    <div class="endlist" id="endlist"></div>
+    <button class="closebtn" data-close type="button">閉じる</button>
+  </div></div>
+
+  <div class="modal" id="modal-gallery"><div class="panel">
+    <h2>イベントCG</h2>
+    <p style="text-align:center;font-size:14.5px;color:#ffd9ec;margin-top:0">四人それぞれの告白シーンに到達するたび、その一枚がここに残ります（全4枚）。</p>
+    <div class="cggrid" id="cggrid"></div>
+    <button class="closebtn" data-close type="button">閉じる</button>
+  </div></div>
+
+  <div class="modal" id="modal-cgview"><div class="panel">
+    <img id="cgview-img" src="data:," alt="">
+    <p id="cgview-cap"></p>
+    <p id="cgview-sub"></p>
+    <button class="closebtn" data-close type="button">閉じる</button>
+  </div></div>
+</div>
+<script src="assets/a00.js"></script>
+<script src="assets/a01.js"></script>
+<script src="assets/a02.js"></script>
+<script src="assets/a03.js"></script>
+<script src="assets/a04.js"></script>
+<script src="assets/a05.js"></script>
+<script src="assets/a06.js"></script>
+<script src="assets/a07.js"></script>
+<script src="assets/a08.js"></script>
+<script src="assets/a09.js"></script>
+<script src="assets/a10.js"></script>
+<script src="assets/a11.js"></script>
+<script src="assets/a12.js"></script>
+<script src="assets/a13.js"></script>
+<script src="assets/a14.js"></script>
+<script src="assets/a15.js"></script>
+<script src="assets/a16.js"></script>
+<script src="assets/a17.js"></script>
+<script src="assets/a18.js"></script>
+<script src="assets/a19.js"></script>
+<script src="assets/a20.js"></script>
+<script src="assets/a21.js"></script>
+<script src="assets/a22.js"></script>
+<script src="assets/a23.js"></script>
+<script src="assets/a24.js"></script>
+<script src="assets/a25.js"></script>
+<script src="assets/a26.js"></script>
+<script>
+"use strict";
+document.querySelectorAll("#title .strip img").forEach(function(im,i){im.src=window["__P"+i];});
+var CHARS = {
+  vald:{name:"ヴァルド",full:"ヴァルド・グランツ",title:"敗戦国軍・軍総帥",img:document.querySelectorAll("#title .strip img")[0].src,
+    profile:"53歳・193cm／白髪交じりの黒髪・灰青色の瞳・銀縁眼鏡",
+    desc:"敗戦国軍の頂点に立つ総帥。冷静沈着で威厳があり、責任感が強い。部下の生存を何より優先し、自分の命なら迷わず差し出す。敗れても折れない矜持を持つ。一人称は「私」、重厚な敬語で話す。",
+    quote:"「私の命で済むのなら、安いものです」"},
+  glen:{name:"グレン",full:"グレン・ベルク",title:"敗戦国軍・大将",img:document.querySelectorAll("#title .strip img")[1].src,
+    profile:"43歳・190cm／片目にかかる黒髪・青灰色の瞳・顎髭",
+    desc:"ヴァルドへの忠義に生きる大将。武骨で短気、誇り高く、屈辱には人一倍敏感。総帥に仇なす者は決して許さない。一人称は「俺」、ぶっきらぼうな口調。",
+    quote:"「総帥に仇なす者は、誰であろうと許さん」"},
+  leon:{name:"レオン",full:"レオン・ヴァイス",title:"敗戦国軍・少将",img:document.querySelectorAll("#title .strip img")[2].src,
+    profile:"34歳・186cm／金髪オールバック・淡い碧眼",
+    desc:"頭脳明晰で合理的な少将。自尊心が高く、感情より損得で動く。捕虜の身でありながら、早くもあなたを利用する算段を巡らせている。一人称は「私」、丁寧で理知的な口調。",
+    quote:"「陛下、私と取引をしませんか」"},
+  kyle:{name:"カイル",full:"カイル・ロイド",title:"敗戦国軍・筆頭剣士",img:document.querySelectorAll("#title .strip img")[3].src,
+    profile:"25歳・182cm／無造作な黒髪・青灰色の瞳・剣士装備",
+    desc:"敗戦国最強の筆頭剣士。実直で負けず嫌い、正義感が強い。信念を捨てない真っ直ぐさと、恐怖に揺れる若さを併せ持つ。一人称は「俺」、率直な口調。",
+    quote:"「剣を捨てても、心までは捨てられない」"}
+};
+var SPEAKERS = {narr:"",you:"あなた",advisor:"重臣",soldier:"衛兵",
+  vald:"ヴァルド",glen:"グレン",leon:"レオン",kyle:"カイル"};
+var ALL = ["vald","glen","leon","kyle"];
+function L(sp,text,chars,bg,cg){return{t:"line",sp:sp,text:text,chars:chars||null,bg:bg||null,cg:(cg===undefined?null:cg)};}
+function C(prompt,options){return{t:"choice",prompt:prompt,options:options};}
+function J(to){return{t:"jump",to:to};}
+
+var CHAPTERS = {
+  prologue:"序章　玉座の前", council:"第一章　処遇", night:"第二章　夜の面会",
+  visit_vald:"第二章　ヴァルドの夜", visit_glen:"第二章　グレンの夜",
+  visit_leon:"第二章　レオンの夜", visit_kyle:"第二章　カイルの夜",
+  crisis:"第三章　炎の夜", eve:"第四章　戴冠式前夜",
+  route_vald:"終章　ヴァルド", route_glen:"終章　グレン",
+  route_leon:"終章　レオン", route_kyle:"終章　カイル", route_all:"終章　四人の騎士"
+};
+
+var SCENES = {
+/* ---------------- 序章 ---------------- */
+prologue:[
+  L("narr","長い戦争が、終わった。",[],"throne"),
+  L("narr","勝者の玉座に座るのは、あなた。戦勝国の最高権力者として、この国の行く末も、敗れた国の命運も、その手に握っている。",[],"throne"),
+  L("soldier","陛下。敗戦国の捕虜四名、謁見の間に引き出しました。",[],"throne"),
+  L("narr","重い扉が開く。鎖の音と共に、四人の男が引き立てられてきた。かつて戦場で恐れられた、敗戦国の英雄たちである。",ALL,"throne"),
+  L("vald","……軍総帥、ヴァルド・グランツ。敗軍の将として、ここに参上いたしました。",ALL,"throne"),
+  L("glen","大将、グレン・ベルクだ。……笑いたければ笑え。敗者は敗者らしく、されるがままになるしかないのだろう。",ALL,"throne"),
+  L("leon","レオン・ヴァイスと申します。少将を務めておりました。陛下、まずはご機嫌麗しく――と言いたいところですが、この鎖では少々格好がつきませんね。",ALL,"throne"),
+  L("kyle","カイル・ロイド……筆頭剣士。……っ、剣は、もうない。なのに、どうしてこんなに手が震えるんだ。",ALL,"throne"),
+  L("narr","四人の目に、あなたへの好意など欠片もない。あるのは恐怖と警戒、そして焼けつくような屈辱だけだ。",ALL,"throne"),
+  L("advisor","陛下。見せしめのため、四名の処刑を進言いたします。民もそれを望んでおります。",ALL,"throne"),
+  L("narr","玉座の間が静まり返る。四人の命運は、あなたの最初の一言で決まる。",ALL,"throne"),
+  C("最初の言葉を、どう告げる？",[
+    {label:"「顔を上げなさい。命は奪わない」",sub:"慈悲を示す",
+     fx:{mercy:2,aff:{vald:1,kyle:1}},
+     lines:[
+       L("kyle","え……？　命は、奪わない……？",ALL,"throne"),
+       L("vald","……陛下。それは、我らへの慈悲でしょうか。それとも、新たな屈辱の始まりでしょうか。",ALL,"throne"),
+       L("leon","（面白い。処刑を望む声を前に、そう言い切るとは）",ALL,"throne"),
+       L("glen","ふん……同情のつもりなら、やめてもらおう。……だが、命を拾った礼は、言っておく。",ALL,"throne")
+     ]},
+    {label:"「敗者は敗者らしく、頭を垂れていなさい」",sub:"威厳を示す",
+     fx:{dignity:2,aff:{glen:1,leon:1,kyle:-1}},
+     lines:[
+       L("glen","……っ。言われずとも、そのつもりだ。",ALL,"throne"),
+       L("leon","（なるほど。情に流されぬ統治者か。扱いが読めれば、付け入る隙もある）",ALL,"throne"),
+       L("kyle","く……っ。……はい。仰せの、ままに。",ALL,"throne"),
+       L("vald","敗軍の将に、異論はございません。ただ、部下たちの処遇だけは……後ほど、お聞かせ願いたいのです。",ALL,"throne")
+     ]},
+    {label:"「条件次第で、あなた達を登用する」",sub:"取引を持ちかける",
+     fx:{trust:2,dignity:1,aff:{leon:2,vald:1}},
+     lines:[
+       L("leon","登用、ですか。敗れた敵を側に置くとは、陛下はなかなか胆が据わっておられる。",ALL,"throne"),
+       L("glen","馬鹿な。昨日まで殺し合っていた相手を、信じると言うのか。",ALL,"throne"),
+       L("vald","……条件を、お聞かせください。我らに何を望み、何を与えると仰るのですか。",ALL,"throne"),
+       L("kyle","登用って……俺たちが、陛下のために剣を振るうってことか……？",ALL,"throne")
+     ]}
+  ]),
+  L("narr","その夜、あなたは四人の処遇を巡る会議に臨んだ。重臣たちは口々に、処刑か、追放か、と声を荒げる。",[],"council"),
+  J("council")
+],
+/* ---------------- 第一章 ---------------- */
+council:[
+  L("advisor","陛下、四人を生かしておけば、いつ反乱の火種になるか分かりません。どうかご英断を。",["vald","leon"],"council"),
+  L("leon","反乱の火種、ね。……陛下、火種は消すより、囲炉裏に移して使う方が暖かい。私たちには、敗戦国の内情を知る者が必要でしょう？",["vald","leon"],"council"),
+  L("vald","陛下。私の首一つで部下たちが助かるのなら、喜んで差し出しましょう。ですが、彼らまで巻き込むのだけは、どうかご容赦ください。",["vald","leon"],"council"),
+  L("you","（ヴァルドは自分の命より部下を。レオンは損得で私を測っている。グレンは誇りを、カイルは信念を――四人とも、簡単には屈しない）",["vald","leon"],"council"),
+  L("narr","会議の行方は、あなたの決断にかかっている。",["vald","leon"],"council"),
+  C("四人の処遇を、どう決める？",[
+    {label:"全員を解放し、復興への協力を求める",sub:"慈悲深き統治への一歩",
+     fx:{mercy:3,trust:1,aff:{vald:2,kyle:2,glen:1}},
+     lines:[
+       L("vald","解放……？　陛下、本気で仰っているのですか。",ALL,"council"),
+       L("kyle","自由に、なれるのか……？　それで、国の復興を手伝えばいいんだな！",ALL,"council"),
+       L("glen","……敵に情けをかけられるとはな。だが、借りは必ず返す。それが我らの流儀だ。",ALL,"council"),
+       L("leon","（解放して恩を売るか。……陛下、あなたは思ったより手強い）",ALL,"council")
+     ]},
+    {label:"忠誠を誓わせ、側近として登用する",sub:"支配と忠誠の形",
+     fx:{dignity:2,trust:1,aff:{glen:2,leon:1,vald:1}},
+     lines:[
+       L("glen","忠誠の誓い、か。……総帥が頷くなら、俺も従う。誓いは、軽くないぞ。",ALL,"council"),
+       L("vald","部下の命を守れるのなら、誓いましょう。ですが陛下、忠誠は鎖では繋げぬもの。そのことだけは、お忘れなきよう。",ALL,"council"),
+       L("leon","側近ね。悪くない地位だ。陛下の懐で、存分に働かせていただきましょう。",ALL,"council"),
+       L("kyle","陛下の、側近……。俺の剣が、誰かを守るために使えるなら……。",ALL,"council")
+     ]},
+    {label:"一人ずつ尋問し、見極めてから決める",sub:"信頼は、対話から",
+     fx:{trust:2,aff:{leon:2,vald:1,kyle:1}},
+     lines:[
+       L("leon","尋問、ですか。では私からどうぞ。聞きたいことは、山ほどあるでしょう。",ALL,"council"),
+       L("vald","一人ずつ、ですか。……陛下は、我らを「敵」ではなく「人」として見ようとしておられるのですね。",ALL,"council"),
+       L("glen","ふん、腹の探り合いか。……いいだろう、付き合ってやる。",ALL,"council"),
+       L("kyle","一人ずつ……。俺、うまく話せるかな……。",ALL,"council")
+     ]}
+  ]),
+  L("narr","決断は下された。その夜、あなたは眠れぬまま、城の回廊を歩いていた。捕虜たちの部屋の前で、足が止まる。",[],"night"),
+  J("night")
+],
+/* ---------------- 第二章・面会選択 ---------------- */
+night:[
+  L("narr","誰か一人と、ゆっくり話してみたい。玉座の上からでは見えないものが、きっとあるはずだ。",[],"night"),
+  C("今夜、誰のもとを訪れる？",[
+    {label:"ヴァルドの部屋へ",sub:"総帥は、夜に何を思うのか",fx:{aff:{vald:1}},next:"visit_vald",lines:[]},
+    {label:"グレンの部屋へ",sub:"誇り高き男の、素顔",fx:{aff:{glen:1}},next:"visit_glen",lines:[]},
+    {label:"レオンの部屋へ",sub:"少将との、腹の探り合い",fx:{aff:{leon:1}},next:"visit_leon",lines:[]},
+    {label:"カイルの部屋へ",sub:"震える剣士に、声をかける",fx:{aff:{kyle:1}},next:"visit_kyle",lines:[]}
+  ])
+],
+visit_vald:[
+  L("narr","ヴァルドは窓辺に立ち、敗れた祖国の方角を見つめていた。振り返った彼の銀縁眼鏡の奥、灰青色の瞳は静かに澄んでいる。",["vald"],"night"),
+  L("vald","陛下。夜更けに捕虜の部屋とは、護衛が心配しておりましょう。……私を、恐れてはおられないのですか。",["vald"],"night"),
+  L("you","恐れていたら、来ないわ。……あなたは、なぜ自分の命を差し出してまで部下を守ろうとするの？",["vald"],"night"),
+  L("vald","部下たちは、私の命令で戦い、私の敗北で捕らわれた。責任は、将にある。それだけのことです。",["vald"],"night"),
+  L("vald","……陛下は、なぜ我らを生かすのですか。処刑した方が、ずっと楽だったはずだ。",["vald"],"night"),
+  C("ヴァルドの問いに、どう答える？",[
+    {label:"「楽な道が、正しい道とは限らないから」",sub:"統治者としての信念",
+     fx:{mercy:1,trust:1,aff:{vald:2}},
+     lines:[
+       L("vald","……楽な道が、正しい道とは限らない、か。",["vald"],"night"),
+       L("vald","陛下。その言葉、敗軍の将の胸に、ずしりと響きました。……今夜のことは、忘れません。",["vald"],"night")
+     ]},
+    {label:"「あなたが惜しいからよ、ヴァルド」",sub:"率直な、少し大胆な言葉",
+     fx:{dignity:1,aff:{vald:2}},
+     lines:[
+       L("vald","……っ。惜しい、とは。",["vald"],"night"),
+       L("vald","陛下にそう仰っていただけるとは、思ってもみませんでした。……この命、陛下の期待に応えるために使わせていただきましょう。",["vald"],"night")
+     ]}
+  ]),
+  L("narr","部屋を出る時、ヴァルドは深く、しかし誇りを失わぬ礼をした。その背中が、少しだけ近く見えた。",["vald"],"night"),
+  J("crisis")
+],
+visit_glen:[
+  L("narr","片目にかかる黒髪を払いもせず、グレンの部屋からは素振りの音が聞こえた。剣を取り上げられても、彼は鍛錬を欠かさないらしい。",["glen"],"dusk"),
+  L("glen","……陛下。こんな時間に、何の用だ。見張りなら、もっと屈強な男を連れてくることだな。",["glen"],"dusk"),
+  L("you","見張りじゃないわ。……あなたは、ヴァルドを本当に慕っているのね。",["glen"],"dusk"),
+  L("glen","当然だ。総帥は、俺たちを一度も見捨てなかった。あの人のためなら、この命も惜しくない。",["glen"],"dusk"),
+  L("glen","……だがな、陛下。あんたのことは、まだ信じちゃいない。敵の情けほど、恐ろしいものはないからな。",["glen"],"dusk"),
+  C("グレンに、どう応える？",[
+    {label:"「信じなくて結構。行動で示すわ」",sub:"対等な、真っ直ぐな言葉",
+     fx:{trust:1,aff:{glen:2}},
+     lines:[
+       L("glen","……ほう。行動で示す、か。",["glen"],"dusk"),
+       L("glen","いいだろう、陛下。その言葉、しかと聞いた。俺も、行動で応えてやる。",["glen"],"dusk")
+     ]},
+    {label:"「その警戒心ごと、私の側に置きたいの」",sub:"支配者らしい、甘い言葉",
+     fx:{dignity:1,aff:{glen:2}},
+     lines:[
+       L("glen","な……っ。あんた、そういうことを平気で言うのか。",["glen"],"dusk"),
+       L("glen","……ふん。まあ、悪くない。警戒を解く日が来るかどうかは、あんた次第だ、陛下。",["glen"],"dusk")
+     ]}
+  ]),
+  L("narr","扉を閉める直前、グレンが小さく呟いた。「……夜道は気をつけろ、陛下」。それは、彼なりの気遣いだった。",["glen"],"dusk"),
+  J("crisis")
+],
+visit_leon:[
+  L("narr","レオンの部屋は、書物で溢れていた。捕虜の身で、彼は早くもこの国の法典を読み漁っている。",["leon"],"library"),
+  L("leon","おや、陛下。夜の訪問とは、密会のお誘いですか？　……冗談ですよ。どうぞ、お座りください。",["leon"],"library"),
+  L("you","あなたは、なぜそんなに平然としていられるの？　敗れて、捕らわれて。",["leon"],"library"),
+  L("leon","平然、ね。……陛下、感情は判断を曇らせます。私はただ、次の一手を考えているだけですよ。",["leon"],"library"),
+  L("leon","例えば――陛下の重臣の中に、あなたを疎ましく思う者がいる。そういう情報、私なら集められます。取引しませんか？",["leon"],"library"),
+  C("レオンの取引に、どう応える？",[
+    {label:"「取引ではなく、信頼で結びたいの」",sub:"損得を超えた関係を",
+     fx:{trust:2,aff:{leon:2}},
+     lines:[
+       L("leon","信頼、ですか。……陛下は、計算の外側から攻めてきますね。",["leon"],"library"),
+       L("leon","いいでしょう。その「信頼」とやら、私の帳簿にどう記せばいいのか……少し、考えさせてください。",["leon"],"library")
+     ]},
+    {label:"「いいわ。対価は、あなたの自由よ」",sub:"合理派には、合理的に",
+     fx:{dignity:1,trust:1,aff:{leon:2}},
+     lines:[
+       L("leon","自由を対価に、ですか。……陛下、あなたは交渉がお上手だ。",["leon"],"library"),
+       L("leon","契約成立、ですね。では早速、耳寄りな話をひとつ。――陛下の命を狙う者が、城内にいます。",["leon"],"library")
+     ]}
+  ]),
+  L("narr","金髪の下、淡い碧眼が初めて少しだけ笑ったように見えた。気のせいかもしれないが。",["leon"],"library"),
+  J("crisis")
+],
+visit_kyle:[
+  L("narr","カイルは庭の片隅で、月を見上げていた。剣のない手が、所在なげに開いては閉じている。",["kyle"],"garden"),
+  L("kyle","あ……陛下。すみません、部屋にいなくて。……月が、綺麗だったから。",["kyle"],"garden"),
+  L("you","謝らなくていいの。……カイル、あなたは戦争が終わって、どうしたいの？",["kyle"],"garden"),
+  L("kyle","どう、したいか……。俺はずっと、剣を振るうことしか知らなかった。信念のためだって、自分に言い聞かせて。",["kyle"],"garden"),
+  L("kyle","でも本当は……怖かったんです。誰かを斬るのも、斬られるのも。こんな俺が、筆頭剣士だなんて。",["kyle"],"garden"),
+  C("震えるカイルに、どう声をかける？",[
+    {label:"「怖くても立っていた。それが信念よ」",sub:"彼の弱さを、認める",
+     fx:{mercy:1,trust:1,aff:{kyle:2}},
+     lines:[
+       L("kyle","……っ。陛下……。",["kyle"],"garden"),
+       L("kyle","そんな風に、言われたのは初めてです。……俺、もう少しだけ、頑張れそうです。",["kyle"],"garden")
+     ]},
+    {label:"「私の剣になりなさい。守るための剣に」",sub:"新たな使命を与える",
+     fx:{dignity:1,aff:{kyle:2}},
+     lines:[
+       L("kyle","守るための、剣……。",["kyle"],"garden"),
+       L("kyle","陛下を、守る剣に……。分かりました。俺の剣は、これから陛下のために。……約束します。",["kyle"],"garden")
+     ]}
+  ]),
+  L("narr","月明かりの下、カイルは少しだけ笑った。青年の、真っ直ぐな笑顔が印象に残った。",["kyle"],"garden"),
+  J("crisis")
+],
+/* ---------------- 第三章・危機 ---------------- */
+crisis:[
+  L("narr","数日後の夜。城下に火の手が上がった。敗戦国の残党を名乗る一団が、捕虜四人の解放を求めて蜂起したのだ。",ALL,"fire"),
+  L("soldier","陛下！　暴徒が城門に迫っています。四人を人質に取るべきだとの声も……！",ALL,"fire"),
+  L("glen","残党だと……？　馬鹿な、あれは我らの部下じゃない。誰かが名を騙っている！",ALL,"fire"),
+  L("leon","陛下、これは罠の匂いがします。四人を疑わせ、陛下と我らを裂くための。",ALL,"fire"),
+  L("vald","陛下。疑われても仕方ない立場です。ですが、言わせてください。我らは、もう戦いを望んではおりません。",ALL,"fire"),
+  L("kyle","陛下、俺に剣を返してください。……あんたを、守らせてください！",ALL,"fire"),
+  L("narr","炎の光に、四人の顔が照らされる。疑うか、信じるか。統治者としての真価が問われている。",ALL,"fire"),
+  C("炎の夜、どう動く？",[
+    {label:"四人を信じ、鎮圧を任せる",sub:"信頼は、信頼で応えられる",
+     fx:{trust:3,aff:{vald:1,glen:1,leon:1,kyle:1}},
+     lines:[
+       L("vald","……信じて、くださるのですか。陛下、その信頼、命に代えても裏切らない。",ALL,"fire"),
+       L("kyle","陛下……！　行ってきます。必ず、守ってみせる！",ALL,"fire"),
+       L("narr","四人は炎の中へ駆けた。やがて暴徒は、彼ら自身の言葉で解散した。騙りを主導したのは、あなたの重臣の一人だったという。",ALL,"fire"),
+       L("leon","陛下。……信じられるというのは、悪くない気分ですね。",ALL,"fire")
+     ]},
+    {label:"自ら広場へ出て、民に演説する",sub:"慈悲と威厳を、我が身で示す",
+     fx:{mercy:2,dignity:1,aff:{vald:1,glen:1,leon:1,kyle:1}},
+     lines:[
+       L("glen","陛下自ら前に出るだと……？　無茶だ、矢が飛んでくるぞ！",ALL,"fire"),
+       L("narr","あなたは炎を背に、民へ語りかけた。戦争は終わったこと、憎しみでは国は治まらぬこと。やがて、暴徒の手から武器が落ちていった。",ALL,"fire"),
+       L("vald","……陛下の言葉は、剣より強い。敗れた我らが、それを一番よく知っております。",ALL,"fire"),
+       L("kyle","すごい……。陛下って、本当にすごい人なんだ。",ALL,"fire")
+     ]},
+    {label:"疑わしい者を投獄し、見せしめにする",sub:"恐怖による統治",
+     fx:{dignity:3,mercy:-2,trust:-3,aff:{vald:-1,glen:-1,leon:-1,kyle:-1}},
+     lines:[
+       L("kyle","陛下……？　俺たちを、疑うんですか……？",ALL,"fire"),
+       L("vald","……承知いたしました。疑われる覚悟は、できておりました。",ALL,"fire"),
+       L("leon","（やはり、最後は恐怖で治めるか。……陛下、それは長くは続きませんよ）",ALL,"fire"),
+       L("narr","暴徒は鎮圧された。しかし、四人の目から、かすかに芽生えかけていた何かが消えた。",ALL,"fire")
+     ]}
+  ]),
+  L("narr","炎の夜は明けた。やがて、あなたの戴冠式の日が近づいてくる。新しい時代の幕開けを、誰と共に迎えるのか。",[],"dawn"),
+  J("eve")
+]
+};
+
+/* ---------------- 第四章・戴冠式前夜 ---------------- */
+SCENES.eve = [
+  L("narr","戴冠式を明日に控えた夜。あなたは玉座の間に一人立ち、これまでの日々を思い返していた。",[],"night"),
+  L("you","（恐怖と屈辱から始まった関係が、少しずつ変わってきた。……明日、私は正式にこの国の統治者になる。その前に、確かめたいことがある）",[],"night"),
+  C("今夜、誰を玉座の間へ呼ぶ？",[
+    {label:"ヴァルドを呼ぶ",sub:"総帥と、二人きりで",fx:{aff:{vald:1}},next:"route_vald",lines:[]},
+    {label:"グレンを呼ぶ",sub:"誇り高き男と、二人きりで",fx:{aff:{glen:1}},next:"route_glen",lines:[]},
+    {label:"レオンを呼ぶ",sub:"少将と、二人きりで",fx:{aff:{leon:1}},next:"route_leon",lines:[]},
+    {label:"カイルを呼ぶ",sub:"剣士と、二人きりで",fx:{aff:{kyle:1}},next:"route_kyle",lines:[]},
+    {label:"四人全員を呼ぶ",sub:"英雄たち全員と、未来を語る",fx:{aff:{vald:1,glen:1,leon:1,kyle:1}},next:"route_all",lines:[]}
+  ])
+];
+
+function finalChoice(id, reactFree, reactSide, reactTogether){
+  var fxFree={mercy:3,trust:1,aff:{}}, fxSide={dignity:2,aff:{}}, fxTog={trust:2,mercy:1,aff:{}};
+  fxFree.aff[id]=2; fxSide.aff[id]=1; fxTog.aff[id]=2;
+  return C("最後の決断を、告げる。",[
+    {label:"「自由を返します。それでも残るなら――」",sub:"対等な関係として",fx:fxFree,lines:reactFree},
+    {label:"「私の側近として、生涯仕えなさい」",sub:"忠誠の誓いとして",fx:fxSide,lines:reactSide},
+    {label:"「国を、共に治めましょう」",sub:"信頼の証として",fx:fxTog,lines:reactTogether}
+  ]);
+}
+
+SCENES.route_vald = [
+  L("vald","陛下。お呼びと聞き、参上いたしました。……戴冠式の前夜に、敗軍の将を呼ぶとは。",["vald"],"night"),
+  L("you","ヴァルド。あなたは部下を守るためなら、自分の命も差し出すと言ったわね。",["vald"],"night"),
+  L("vald","はい。その覚悟は、今も変わりません。",["vald"],"night"),
+  L("you","なら聞くわ。部下のためではなく、あなた自身の望みは何？　ヴァルド、あなたはどうしたいの？",["vald"],"night"),
+  L("vald","私自身の、望み……。",["vald"],"night"),
+  L("vald","……陛下。私は長く、誰かのために生きてまいりました。国のため、部下のため。自分の望みなど、考えたこともなかったのです。",["vald"],"night"),
+  L("vald","だが今は――この国が、陛下の治める国が、どうなっていくのか。……それを、陛下の側で見届けたい。そう思う自分がいます。",["vald"],"night"),
+  L("narr","月明かりの中、ヴァルドは静かにあなたの手を取った。193cmの長身が、ゆっくりと屈んでいく。窓の外では、三日月と城下の灯りが瞬いていた。",["vald"],"night","vald"),
+  L("vald","陛下。敗軍の将の誓いではなく、一人の男として――あなたの手に、口づけさせてください。",["vald"],"night","vald"),
+  L("you","（銀縁眼鏡の奥の瞳が、静かに伏せられる。手の甲に触れる唇の熱さに、胸が跳ねた）",["vald"],"night","vald"),
+  finalChoice("vald",
+    [L("vald","自由を……？　陛下、私は捕虜でございますよ。",["vald"],"dawn",false),
+     L("vald","……ならば、答えは決まっております。私は残ります。陛下の側に、自分の意志で。",["vald"],"dawn")],
+    [L("vald","生涯、陛下に仕える……。",["vald"],"dawn",false),
+     L("vald","承知いたしました。その誓い、我が誇りにかけて守り抜きましょう。",["vald"],"dawn")],
+    [L("vald","共に、国を……。陛下は、敗れた敵にそこまで仰るのですか。",["vald"],"dawn",false),
+     L("vald","……承知いたしました。このヴァルド、全身全霊で陛下を支えましょう。",["vald"],"dawn")]),
+  {t:"ending"}
+];
+
+SCENES.route_glen = [
+  L("glen","陛下。夜に呼び出すなんて、どういう風の吹き回しだ。",["glen"],"night"),
+  L("you","グレン。あなたは最初、私を信じないと言ったわね。今は、どう？",["glen"],"night"),
+  L("glen","……っ。いきなり核心を突くか、あんたは。",["glen"],"night"),
+  L("glen","正直に言おう。最初は、敵の情けが恐ろしかった。だが、あんたは言葉を違えなかった。……それが、どれだけ稀なことか。",["glen"],"night"),
+  L("glen","総帥への忠義は変わらん。だが今は、それとは別に――あんたの側にいる理由が、できちまった。",["glen"],"night"),
+  L("you","理由、って？",["glen"],"night"),
+  L("glen","……ここじゃ言えねえ。少し、ついて来てくれ、陛下。",["glen"],"night"),
+  L("narr","雨上がりの練兵場。濡れた石壁を背にしたあなたの横に、グレンが大きな手を突いた。逃げ道を塞ぐ腕は、わずかに震えている。",["glen"],"night","glen"),
+  L("glen","俺は言葉が下手だ。だが、これだけは言わせろ。……陛下、あんたの側にいたい。総帥のためじゃねえ。俺自身の意志だ。",["glen"],"night","glen"),
+  L("you","（壁際で見下ろす青灰色の瞳が、照れたように揺れた。武骨な男の、まっすぐな告白だった）",["glen"],"night","glen"),
+  finalChoice("glen",
+    [L("glen","自由……？　ふん、追い出すつもりかと思ったぞ。",["glen"],"dawn",false),
+     L("glen","残るさ。あんたの側が、俺の居場所だ。……文句あるか、陛下。",["glen"],"dawn")],
+    [L("glen","生涯仕えろ、か。……いいだろう、その誓い、立ててやる。",["glen"],"dawn",false),
+     L("glen","ただし陛下、俺の忠誠は重いぞ。一生、覚悟しておけ。",["glen"],"dawn")],
+    [L("glen","共に治める……？　俺は軍人だ、政治は分からん。",["glen"],"dawn",false),
+     L("glen","……だが、あんたが望むなら、学んでやる。あんたの隣に立つ資格を、自分で掴んでみせる。",["glen"],"dawn")]),
+  {t:"ending"}
+];
+
+SCENES.route_leon = [
+  L("leon","陛下、密会のお誘いですね。今度は冗談ではなく？",["leon"],"library"),
+  L("you","レオン。あなたはいつも損得で動くと言ったわね。私の側にいることは、あなたにとって得なの？",["leon"],"library"),
+  L("leon","得、ですか。地位も、自由も、情報も手に入る。損得で言えば、大いに得ですよ。",["leon"],"library"),
+  L("leon","……ただ、陛下。最近、私の帳簿に記せないものが増えてきましてね。",["leon"],"library"),
+  L("you","記せないもの？",["leon"],"library"),
+  L("leon","陛下の笑顔の価値とか、陛下に信じられた時の、あの妙な高揚とか。……少将失格ですね、私は。",["leon"],"library"),
+  L("leon","陛下。私を利用するも、切り捨てるも、あなたの自由です。……ですが、できれば長く、側に置いていただきたい。",["leon"],"library"),
+  L("narr","作戦室の机に広げた地図の上、書類を押さえるあなたの手に、レオンの手がそっと重なった。少し乱れた金髪の下、耳まで赤い。",["leon"],"library","leon"),
+  L("leon","計画には、なかったんです。陛下に触れたいなどと、思うことは。……照れている自覚はあります。少将失格ですね、本当に。",["leon"],"library","leon"),
+  L("you","（計算し尽くしたはずの告白が、崩れていく。重ねられた手の熱さだけが、嘘ではなかった）",["leon"],"library","leon"),
+  finalChoice("leon",
+    [L("leon","自由を返す、ですか。……陛下、それは私への最大の報酬であり、最大の罠ですね。",["leon"],"dawn",false),
+     L("leon","残りますよ、もちろん。自由な身で陛下を選ぶ。それが一番、得な選択ですから。",["leon"],"dawn")],
+    [L("leon","生涯の側近、ね。契約書は必要ですか？　……冗談です。",["leon"],"dawn",false),
+     L("leon","承知しました、陛下。私の知略の全てを、あなたのために使いましょう。",["leon"],"dawn")],
+    [L("leon","共に治める……。陛下、私に国の半分を預ける気ですか。",["leon"],"dawn",false),
+     L("leon","……面白い。その賭け、乗らせていただきます。陛下と私なら、きっと良い国になる。",["leon"],"dawn")]),
+  {t:"ending"}
+];
+
+SCENES.route_kyle = [
+  L("kyle","陛下……。呼んでくれて、ありがとうございます。",["kyle"],"garden"),
+  L("you","カイル。明日、私は戴冠するわ。その前に、あなたの本心を聞きたいの。",["kyle"],"garden"),
+  L("kyle","本心……。俺は、ずっと怖かったんです。戦うことも、信念を貫くことも。",["kyle"],"garden"),
+  L("kyle","でも陛下は、そんな俺を笑わなかった。怖くても立っていたって、言ってくれた。",["kyle"],"garden"),
+  L("kyle","陛下。俺の剣は、もう誰かを斬るためじゃありません。陛下を守るため、陛下の国を守るためにあります。",["kyle"],"garden"),
+  L("you","カイル……。",["kyle"],"garden"),
+  L("kyle","だから、どうか……俺を、側に置いてください。陛下の剣として、それから――一人の男として。",["kyle"],"garden"),
+  L("narr","夕日の城壁の上。カイルは剣を置き、あなたの手を両手でそっと包んだ。太い眉の下、青灰色の瞳がまっすぐにあなたを見つめている。",["kyle"],"garden","kyle"),
+  L("kyle","俺の剣も命も、あんたのものだ。……いや、陛下のものです。だから、どうか側にいさせてください。",["kyle"],"garden","kyle"),
+  L("you","（両手で包まれた手の温もりと、夕日に染まる真っ直ぐな笑顔に、胸が熱くなった）",["kyle"],"garden","kyle"),
+  finalChoice("kyle",
+    [L("kyle","自由……？　俺は、追い出されるんですか……？",["kyle"],"dawn",false),
+     L("kyle","違う、残っていいんですね。……良かった。俺は、自分の意志で陛下の側にいます。",["kyle"],"dawn")],
+    [L("kyle","生涯、陛下に仕える……。はい、喜んで。",["kyle"],"dawn",false),
+     L("kyle","この命も剣も、陛下のものです。……ずっと、側にいさせてください。",["kyle"],"dawn")],
+    [L("kyle","共に国を……？　俺に、そんな大役が……。",["kyle"],"dawn",false),
+     L("kyle","でも、陛下が信じてくれるなら。俺は、陛下と一緒に歩きます。どこまでも。",["kyle"],"dawn")]),
+  {t:"ending"}
+];
+
+SCENES.route_all = [
+  L("narr","玉座の間に、四人の英雄が揃った。鎖はない。彼らの目に、もう恐怖の色は薄い。",ALL,"night"),
+  L("vald","陛下。四人揃ってお呼びとは、戴冠式の前夜に何かお話が。",ALL,"night"),
+  L("you","明日、私は正式に統治者になる。新しい時代を、あなた達と共に始めたいの。",ALL,"night"),
+  L("glen","共に、か。……敵同士だった俺たちが、な。",ALL,"night"),
+  L("leon","陛下らしい提案ですね。では、四人分の忠誠の対価は、高くつきますよ？",ALL,"night"),
+  L("kyle","俺は……陛下と一緒なら、どこへでも行けます。みんなと一緒なら、なおさらです。",ALL,"night"),
+  C("四人に、最後の決断を告げる。",[
+    {label:"「全員に自由を返します。それでも残るなら――」",sub:"対等な関係として",
+     fx:{mercy:3,trust:1,aff:{vald:1,glen:1,leon:1,kyle:1}},
+     lines:[
+       L("vald","自由を、全員に……。陛下の慈悲、しかと受け取らせていただきました。",ALL,"dawn"),
+       L("glen","ふん、自由になった途端に残れってか。……悪くない、そういうの。",ALL,"dawn")
+     ]},
+    {label:"「四人とも、私の側近として仕えなさい」",sub:"忠誠の誓いとして",
+     fx:{dignity:2,aff:{vald:1,glen:1,leon:1,kyle:1}},
+     lines:[
+       L("leon","四人の側近、ですか。陛下は欲張りですね。……嫌いじゃありませんが。",ALL,"dawn"),
+       L("kyle","はい、陛下！　俺たち四人で、陛下を守ります！",ALL,"dawn")
+     ]},
+    {label:"「国を、共に治めましょう」",sub:"信頼の証として",
+     fx:{trust:2,mercy:1,aff:{vald:2,glen:2,leon:2,kyle:2}},
+     lines:[
+       L("vald","共に、国を……。陛下、その言葉に、我ら四人の命を懸けましょう。",ALL,"dawn"),
+       L("leon","敗戦国の英雄と戦勝国の統治者が共に治める国、か。……歴史に残る話ですね、陛下。",ALL,"dawn")
+     ]}
+  ]),
+  {t:"ending"}
+];
+
+/* ---------------- エンディング ---------------- */
+var ENDINGS = {
+  vald:{no:"ENDING 01",title:"総帥の誓い",sub:"ヴァルド・グランツ／恋愛エンド",imgs:["vald"],cg:window.__C0,cgAlt:"ヴァルドが主人公の手の甲に口づけするイベントCG",
+    text:"戴冠式の日、ヴァルドはあなたの前に膝をつき、静かに誓った。\n「私の命は、部下のためだけのものではなくなった。陛下、あなたの側で、この国を見届けさせてください」\n部下を守るために生きてきた男が、初めて自分の望みで選んだ場所。それは、あなたの隣だった。\nやがて彼は復興の要となり、二人の名は「慈悲と誇りの統治」として語り継がれることになる。"},
+  glen:{no:"ENDING 02",title:"誇り高き騎士",sub:"グレン・ベルク／恋愛エンド",imgs:["glen"],cg:window.__C1,cgAlt:"雨上がりの練兵場でグレンが石壁に手をつき主人公を見つめるイベントCG",
+    text:"戴冠式の日、グレンは誰よりも深く頭を垂れた。屈辱のためではない。自分の意志で選んだ主君への、忠誠の礼だった。\n「陛下。俺の忠誠は重いと言ったはずだ。……一生、側にいる。覚悟しておけ」\nぶっきらぼうな言葉の裏に、隠しきれない熱がある。誇り高き男の心を射止めたのは、玉座の威厳ではなく、あなたの真っ直ぐさだった。"},
+  leon:{no:"ENDING 03",title:"少将の帳簿",sub:"レオン・ヴァイス／恋愛エンド",imgs:["leon"],cg:window.__C2,cgAlt:"作戦室の地図の上でレオンが主人公の手に手を重ねるイベントCG",
+    text:"戴冠式の夜、レオンは新しい帳簿をあなたに見せた。最初のページには、こう記されている。\n『陛下への信頼――価格、算定不能』\n「損得で動く私が、唯一計算を放棄した相手ですよ、陛下」\n金髪オールバックの下、淡い碧眼が今度は確かに笑っていた。合理派の少将は、あなたの側で国の未来を描き続ける。"},
+  kyle:{no:"ENDING 04",title:"守るための剣",sub:"カイル・ロイド／恋愛エンド",imgs:["kyle"],cg:window.__C3,cgAlt:"夕日の城壁でカイルが主人公の手を両手で包むイベントCG",
+    text:"戴冠式の日、カイルはあなたの前に剣を捧げた。震えていた手は、もう震えていない。\n「陛下。俺の剣は、守るためにあります。陛下と、この国を」\n恐怖と信念の間で揺れていた25歳の剣士は、あなたの側で真の騎士となった。\nその笑顔は、月明かりの庭で見たあの日のまま、真っ直ぐだった。"},
+  mercy:{no:"ENDING 05",title:"慈悲深き統治者",sub:"慈悲エンド",imgs:ALL,
+    text:"あなたは四人に自由を返し、敗戦国の復興を共に進める道を選んだ。\n処刑を望んだ民も、やがてあなたの慈悲が国を豊かにすることを知る。\n総帥ヴァルドは復興の指揮を執り、大将グレンは国境を守り、少将レオンは法を整え、筆頭剣士カイルは民の剣となった。\n「命運を握るのは、あなた」――その手が選んだのは、憎しみではなく未来だった。"},
+  cold:{no:"ENDING 06",title:"冷酷な支配者",sub:"威厳エンド",imgs:ALL,
+    text:"あなたの統治は、完璧だった。秩序は保たれ、国は強くなった。\n四人の英雄も、忠実な側近として仕えている。……ただ、彼らの目に、かつて芽生えかけた温かさはない。\n玉座は高く、孤独だ。恐怖で治める国は、静かで、冷たい。\nそれでもあなたは、今日も玉座に座る。支配者として、誰にも心を許さぬまま。"},
+  harem:{no:"ENDING 07",title:"四人の騎士",sub:"四人側近エンド",imgs:ALL,
+    text:"戴冠式の日、四人の英雄が揃ってあなたの前に膝をついた。\n総帥の誇り、大将の忠義、少将の知略、剣士の信念。その全てが、あなたの側にある。\n「陛下、我ら四人は、あなたの騎士です」\n誰か一人を選ぶ必要などなかった。恐怖と屈辱から始まった関係は、信頼と絆へと変わり、四人は競うようにあなたを支え、時に嫉妬し、時に笑い合う。\n新しい時代は、五人で築いていく。"},
+  rebellion:{no:"ENDING 08",title:"反乱の炎",sub:"バッドエンド",imgs:ALL,
+    text:"信頼を失った統治は、長くは続かなかった。\nある夜、城下に再び火の手が上がる。今度は本物の反乱だった。\n四人の英雄は、もうあなたの側にはいない。疑いと恐怖で裂かれた絆は、二度と戻らなかった。\n玉座の間から炎を見つめながら、あなたは思う。あの日、違う言葉を選んでいたら、と。"},
+  bittersweet:{no:"ENDING 09",title:"未完の玉座",sub:"ほろ苦エンド",imgs:ALL,
+    text:"戴冠式は滞りなく終わり、国は平穏を取り戻した。\n四人の英雄は、それぞれの持ち場で働いている。関係は悪くない。……だが、それ以上でもない。\n恐怖は消えた。屈辱も、やがて薄れるだろう。けれど、心が通い合うまでには、もう少し時間が必要だったのかもしれない。\n玉座の上から、あなたは彼らの背中を見つめる。物語は、まだ終わっていない。"}
+};
+
+/* ---------------- エンジン ---------------- */
+var $ = function(id){return document.getElementById(id);};
+var state, steps, idx, pendingJump, typing, typeTimer, currentText, soundOn = true;
+var reachedEndings = {};
+var CG_LIST = [
+  {id:"vald",title:"ヴァルド ― 手の甲への口づけ",sub:"終章・ヴァルド告白シーン",img:ENDINGS.vald.cg,
+   alt:"夜の部屋でヴァルドが主人公の手の甲に口づけするイベントCG"},
+  {id:"glen",title:"グレン ― 雨上がりの壁際",sub:"終章・グレン告白シーン",img:ENDINGS.glen.cg,
+   alt:"雨上がりの練兵場でグレンが石壁に手をつき主人公を見つめるイベントCG"},
+  {id:"leon",title:"レオン ― 帳簿に記せない熱",sub:"終章・レオン告白シーン",img:ENDINGS.leon.cg,
+   alt:"作戦室の地図の上でレオンが主人公の手に手を重ねるイベントCG"},
+  {id:"kyle",title:"カイル ― 夕日の城壁の誓い",sub:"終章・カイル告白シーン",img:ENDINGS.kyle.cg,
+   alt:"夕日の城壁でカイルが主人公の手を両手で包むイベントCG"}
+];
+var unlockedCGs = {};
+var audioCtx = null;
+
+function resetState(){
+  state = {mercy:2, dignity:4, trust:1, aff:{vald:0,glen:0,leon:0,kyle:0},
+           route:null, backlog:[], chars:[], bg:"throne"};
+  steps = []; idx = 0; pendingJump = null;
+}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+
+function beep(freq,dur,type,vol){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"square"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.035,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+(dur||0.09));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+(dur||0.09));
+  }catch(e){}
+}
+function jingle(notes){
+  notes.forEach(function(n,i){ setTimeout(function(){beep(n,0.16,"triangle",0.05);}, i*130); });
+}
+
+function renderAxes(){
+  [["mercy",state.mercy],["dignity",state.dignity],["trust",state.trust]].forEach(function(p){
+    $("num-"+p[0]).textContent = p[1];
+    $("fill-"+p[0]).style.width = clamp(p[1]/14*100,0,100)+"%";
+  });
+}
+function affLabel(v){
+  if(v<=0) return "警戒"; if(v<=2) return "戸惑い"; if(v<=4) return "信頼";
+  if(v<=6) return "恋心の芽生え"; return "恋心";
+}
+function renderAff(){
+  $("afflist").innerHTML = ALL.map(function(id){
+    var v = state.aff[id];
+    return '<div class="affrow"><span class="an">'+CHARS[id].full+'<small>'+CHARS[id].title+'／'+CHARS[id].profile.split('／')[0]+'</small></span>'+
+      '<span class="bar"><span class="fill" style="width:'+clamp(v/10*100,0,100)+'%"></span></span>'+
+      '<span class="st">'+affLabel(v)+'（'+v+'）</span></div>';
+  }).join("");
+}
+function renderChars(speaker){
+  var box = $("chars");
+  box.className = "count-"+Math.max(1,state.chars.length);
+  box.innerHTML = state.chars.map(function(id){
+    var sp = (id===speaker) ? " speaking" : "";
+    return '<div class="portrait p-'+id+sp+'"><img src="'+CHARS[id].img+'" alt="'+CHARS[id].name+'">'+
+           '<span class="ptag">'+CHARS[id].name+'</span></div>';
+  }).join("");
+}
+function setCg(cg){
+  var box = $("eventcg");
+  if(!cg){
+    box.classList.remove("show");
+    $("stage").classList.remove("cg-on");
+    box.setAttribute("aria-hidden","true");
+    return;
+  }
+  var entry = null;
+  CG_LIST.forEach(function(c){ if(c.id===cg) entry = c; });
+  if(!entry || !entry.img) return;
+  var img = $("eventcg-img");
+  img.src = entry.img; img.alt = entry.alt || entry.title;
+  box.classList.add("show");
+  $("stage").classList.add("cg-on");
+  box.setAttribute("aria-hidden","false");
+  if(!unlockedCGs[cg]){
+    unlockedCGs[cg] = true;
+    var chipBox = $("fxchips"); chipBox.innerHTML = "";
+    var chip = document.createElement("span");
+    chip.className = "chip heart"; chip.textContent = "イベントCG 解放 ♥";
+    chipBox.appendChild(chip);
+    jingle([784,988,1175]);
+  }
+}
+function setBg(bg){
+  if(!bg) return;
+  state.bg = bg;
+  $("bg").className = bg;
+  $("stage").className = bg;
+}
+function showChips(fx){
+  var chips = [];
+  var names = {mercy:"慈悲",dignity:"威厳",trust:"信頼"};
+  ["mercy","dignity","trust"].forEach(function(k){
+    if(fx && fx[k]) chips.push({t:names[k]+(fx[k]>0?" ▲":" ▼"),c:fx[k]>0?"up":"down"});
+  });
+  if(fx && fx.aff) ALL.forEach(function(id){
+    if(fx.aff[id]) chips.push({t:CHARS[id].name+(fx.aff[id]>0?" ♥▲":" ♥▼"),c:fx.aff[id]>0?"heart":"down"});
+  });
+  var box = $("fxchips"); box.innerHTML = "";
+  chips.slice(0,5).forEach(function(c,i){
+    var el = document.createElement("span");
+    el.className = "chip "+c.c; el.textContent = c.t;
+    el.style.animationDelay = (i*0.12)+"s";
+    box.appendChild(el);
+  });
+  if(chips.length) beep(chips[0].c==="down"?220:880,0.12,"triangle",0.045);
+}
+function applyFx(fx){
+  if(!fx) return;
+  ["mercy","dignity","trust"].forEach(function(k){
+    if(fx[k]) state[k] = clamp(state[k]+fx[k],-4,16);
+  });
+  if(fx.aff) ALL.forEach(function(id){
+    if(fx.aff[id]) state.aff[id] = clamp(state.aff[id]+fx.aff[id],-3,12);
+  });
+  renderAxes(); showChips(fx);
+}
+
+function gotoScene(id){
+  setCg(false);
+  if(id.indexOf("route_")===0) state.route = id.replace("route_","");
+  $("chapter").textContent = CHAPTERS[id] || "";
+  steps = SCENES[id].slice(); idx = 0; pendingJump = null;
+  nextStep();
+}
+function nextStep(){
+  if(idx >= steps.length){
+    if(pendingJump){ var j = pendingJump; pendingJump = null; gotoScene(j); }
+    return;
+  }
+  var step = steps[idx];
+  if(step.t==="jump"){ idx++; gotoScene(step.to); return; }
+  if(step.t==="ending"){ showEnding(); return; }
+  if(step.t==="choice"){ showChoices(step); return; }
+  showLine(step);
+}
+function showLine(step){
+  if(step.chars) state.chars = step.chars;
+  setBg(step.bg);
+  if(step.cg !== null) setCg(step.cg);
+  renderChars(step.sp);
+  var plate = $("nameplate");
+  plate.textContent = SPEAKERS[step.sp] || "";
+  plate.className = step.sp==="narr" ? "narr" : "";
+  plate.style.visibility = step.sp==="narr" ? "hidden" : "visible";
+  state.backlog.push({name:SPEAKERS[step.sp]||"――", text:step.text});
+  currentText = step.text;
+  typeText(step.text);
+}
+function typeText(text){
+  clearInterval(typeTimer); typing = true;
+  $("nextmark").style.visibility = "hidden";
+  var el = $("msgtext"), i = 0;
+  el.textContent = "";
+  typeTimer = setInterval(function(){
+    i++;
+    el.textContent = text.slice(0,i);
+    if(i % 3 === 0) beep(1320,0.02,"square",0.008);
+    if(i >= text.length) finishType();
+  }, 24);
+}
+function finishType(){
+  clearInterval(typeTimer); typing = false;
+  $("msgtext").textContent = currentText;
+  $("nextmark").style.visibility = "visible";
+}
+function advance(){
+  if(!$("title").classList.contains("hide")) return;
+  if($("ending").classList.contains("show")) return;
+  if($("choices").classList.contains("show")) return;
+  if(document.querySelector(".modal.show")) return;
+  if(typing){ finishType(); return; }
+  beep(660,0.06,"square",0.03);
+  idx++; nextStep();
+}
+function showChoices(step){
+  $("choiceprompt").textContent = step.prompt;
+  var box = $("choicebtns"); box.innerHTML = "";
+  step.options.forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choicebtn";
+    b.innerHTML = "";
+    b.appendChild(document.createTextNode(opt.label));
+    if(opt.sub){
+      var s = document.createElement("small"); s.textContent = opt.sub; b.appendChild(s);
+    }
+    b.addEventListener("click", function(){
+      $("choices").classList.remove("show");
+      beep(990,0.1,"triangle",0.05);
+      applyFx(opt.fx);
+      state.backlog.push({name:"選択", text:opt.label});
+      var insert = (opt.lines||[]).slice();
+      steps.splice.apply(steps,[idx+1,0].concat(insert));
+      if(opt.next) pendingJump = opt.next;
+      idx++; nextStep();
+    });
+    box.appendChild(b);
+  });
+  $("choices").classList.add("show");
+  var first = box.querySelector(".choicebtn");
+  if(first) first.focus({preventScroll:true});
+}
+
+function decideEnding(){
+  var aff = state.aff, route = state.route;
+  var maxAff = Math.max(aff.vald,aff.glen,aff.leon,aff.kyle);
+  if(state.trust <= -2 && maxAff < 7) return "rebellion";
+  if(state.dignity >= 11 && state.mercy <= 2) return "cold";
+  if(route === "all"){
+    if(ALL.every(function(id){return aff[id]>=4;}) && state.trust >= 6) return "harem";
+    if(state.mercy >= 9) return "mercy";
+    if(state.trust <= 1) return "rebellion";
+    return "bittersweet";
+  }
+  if(route && aff[route] >= 6) return route;
+  if(state.mercy >= 10) return "mercy";
+  if(state.trust <= 0) return "rebellion";
+  return "bittersweet";
+}
+function showEnding(){
+  setCg(false);
+  var key = decideEnding(), e = ENDINGS[key];
+  reachedEndings[key] = true;
+  $("eno").textContent = e.no;
+  $("etitle").textContent = e.title;
+  $("esub").textContent = "― "+e.sub+" ―";
+  var imgs = $("eimgs");
+  imgs.className = "eimgs" + (e.imgs.length===1 ? " single" : "");
+  imgs.innerHTML = e.cg
+    ? '<img class="ecg" src="'+e.cg+'" alt="'+(e.cgAlt||e.title)+'">'
+    : e.imgs.map(function(id){
+        return '<img src="'+CHARS[id].img+'" alt="'+CHARS[id].name+'">';
+      }).join("");
+  $("etext").innerHTML = e.text.split("\n").map(function(p){
+    return "<p style='margin:0 0 10px'>"+p+"</p>";
+  }).join("");
+  $("estats").innerHTML =
+    "慈悲 "+state.mercy+"　／　威厳 "+state.dignity+"　／　信頼 "+state.trust+"<br>"+
+    ALL.map(function(id){return CHARS[id].name+" "+affLabel(state.aff[id])+"（"+state.aff[id]+"）";}).join("　");
+  $("ending").classList.add("show");
+  $("ending").scrollTop = 0;
+  jingle(key==="rebellion"||key==="cold" ? [392,330,262] : [523,659,784,1047]);
+}
+function renderEndlist(){
+  $("endlist").innerHTML = Object.keys(ENDINGS).map(function(k){
+    var e = ENDINGS[k], got = reachedEndings[k];
+    return '<span class="'+(got?"got":"locked")+'">'+e.no.replace("ENDING ","")+"　"+
+      (got ? e.title+"（"+e.sub+"）" : "？？？")+"</span>";
+  }).join("");
+}
+function startGame(){
+  setCg(false);
+  resetState(); renderAxes();
+  $("title").classList.add("hide");
+  $("ending").classList.remove("show");
+  jingle([523,659,784]);
+  gotoScene("prologue");
+}
+
+/* ---------------- UI配線 ---------------- */
+$("chargrid").innerHTML = ALL.map(function(id){
+  var c = CHARS[id];
+  return '<div class="charcard"><img src="'+c.img+'" alt="'+c.name+'"><div class="cb">'+
+    "<h3>"+c.full+'</h3><div class="ct">'+c.title+'</div><p class="cprof">'+c.profile+"</p><p>"+c.desc+"</p>"+
+    '<p class="quote">'+c.quote+"</p></div></div>";
+}).join("");
+
+function renderGallery(){
+  var grid = $("cggrid"); grid.innerHTML = "";
+  CG_LIST.forEach(function(c){
+    var unlocked = !!unlockedCGs[c.id] && !!c.img;
+    var card = document.createElement(unlocked ? "button" : "div");
+    card.className = "cgcard" + (unlocked ? "" : " locked");
+    if(unlocked) card.type = "button";
+    card.innerHTML = (unlocked
+        ? '<img src="'+c.img+'" alt="'+(c.alt||c.title)+'">'
+        : '<div class="lockph" aria-hidden="true">？？？</div>') +
+      '<div class="cb"><h3>'+(unlocked ? c.title : CHARS[c.id].name+" ― ？？？")+'</h3>'+
+      '<div class="ct">'+(unlocked ? c.sub+"　◆ タップで大きく表示" : "終章・"+CHARS[c.id].name+"告白シーンで解放")+"</div></div>";
+    if(unlocked){
+      card.addEventListener("click",function(){
+        $("cgview-img").src = c.img;
+        $("cgview-img").alt = c.alt || c.title;
+        $("cgview-cap").textContent = c.title;
+        $("cgview-sub").textContent = c.sub;
+        openModal("modal-cgview");
+        beep(990,0.1,"triangle",0.05);
+      });
+    }
+    grid.appendChild(card);
+  });
+}
+function openModal(id){
+  if(id==="modal-params") renderAff();
+  if(id==="modal-endlist") renderEndlist();
+  if(id==="modal-gallery") renderGallery();
+  if(id==="modal-log"){
+    $("backloglist").innerHTML = state && state.backlog.length
+      ? state.backlog.map(function(b){
+          return "<div><span class='bn'>"+b.name+"</span>　"+b.text+"</div>";
+        }).join("")
+      : "<p>まだ記録がありません。</p>";
+  }
+  $(id).classList.add("show");
+}
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click",function(){
+    b.closest(".modal").classList.remove("show"); beep(440,0.06,"square",0.03);
+  });
+});
+document.querySelectorAll(".modal").forEach(function(m){
+  m.addEventListener("click",function(ev){ if(ev.target===m) m.classList.remove("show"); });
+});
+$("btn-start").addEventListener("click",startGame);
+$("btn-again").addEventListener("click",startGame);
+$("btn-totitle").addEventListener("click",function(){
+  $("ending").classList.remove("show");
+  $("title").classList.remove("hide");
+});
+$("btn-chars").addEventListener("click",function(){openModal("modal-chars");});
+$("btn-gallery").addEventListener("click",function(){openModal("modal-gallery");});
+$("btn-cg").addEventListener("click",function(){openModal("modal-gallery");});
+$("btn-howto").addEventListener("click",function(){openModal("modal-howto");});
+$("btn-params").addEventListener("click",function(){openModal("modal-params");});
+$("btn-log").addEventListener("click",function(){openModal("modal-log");});
+$("btn-endlist").addEventListener("click",function(){openModal("modal-endlist");});
+$("btn-restart").addEventListener("click",function(){
+  if($("title").classList.contains("hide")) startGame();
+});
+$("btn-restart2").addEventListener("click",function(){
+  $("modal-params").classList.remove("show");
+  if($("title").classList.contains("hide")) startGame();
+});
+$("btn-sound").addEventListener("click",function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "音 ON" : "音 OFF";
+  this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  if(soundOn) beep(880,0.08,"triangle",0.04);
+});
+$("msgbox").addEventListener("click",advance);
+document.addEventListener("keydown",function(ev){
+  if(ev.key===" "||ev.key==="Enter"){
+    if(document.activeElement && document.activeElement.classList.contains("choicebtn")) return;
+    ev.preventDefault(); advance();
+  }
+  if(ev.key==="Escape"){
+    document.querySelectorAll(".modal.show").forEach(function(m){m.classList.remove("show");});
+  }
+});
+resetState(); renderAxes();
+state.chars = ALL.slice(); renderChars(null);
+</script>
+</body>
+</html>
